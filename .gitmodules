@@ -1,9 +1,6 @@
 [submodule "DCPerf"]
 	path = DCPerf
 	url = https://github.com/facebookresearch/DCPerf.git
-[submodule "training"]
-	path = training
-	url = https://github.com/mlcommons/training.git
 [submodule "ChampSim"]
 	path = ChampSim
 	url = https://github.com/ChampSim/ChampSim.git
