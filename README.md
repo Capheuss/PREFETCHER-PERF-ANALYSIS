@@ -1,4 +1,4 @@
-# ECE392N Final Project — Spring 2026
+# ECE382N Final Project — Spring 2026
 ### Contributors: Christopher Rodolph · Grace Li
 
 ---
