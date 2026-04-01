@@ -36,6 +36,6 @@
 
 # Launch serial code...
 cd /work/11289/cmr4983/ls6/ECE382N-FINAL-Project-SP26-cmr4983-gwl459
-scripts/donwload_spectraces.sh traces
+scripts/download_spectraces.sh traces
 
 # ---------------------------------------------------
