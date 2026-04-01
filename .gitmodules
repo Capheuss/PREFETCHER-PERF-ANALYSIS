@@ -3,4 +3,4 @@
 	url = https://github.com/facebookresearch/DCPerf.git
 [submodule "ChampSim"]
 	path = ChampSim
-	url = https://github.com/ChampSim/ChampSim.git
+	url = https://github.com/Capheuss/ChampSim.git
