@@ -5,7 +5,7 @@
 
 ## Overview
 
-This repository contains the final project for ECE382N (Spring 2026). It will be updated as the project evolves throughout the semester.
+This repository contains the final project for ECE382N (Spring 2026).
 
 ---
 
