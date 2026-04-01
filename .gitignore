@@ -4,3 +4,6 @@ cpu2017/tools/
 cpu2017/MANIFEST
 cpu2017.tar.gz
 traces/
+job_files/
+*.e*
+*.o*
