@@ -33,7 +33,7 @@ ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
 ### 1. Initialize Submodules
 
 ```bash
-git submodule update --init
+git submodule update --init --recursive
 ```
 
 ### 2. Download SPEC ChampSim Traces
