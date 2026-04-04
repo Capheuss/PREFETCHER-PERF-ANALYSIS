@@ -6,6 +6,3 @@ cpu2017.tar.gz
 job_files/
 *.e*
 *.o*
-# DCPerf patched install scripts - managed by scripts/setup_*.sh
-DCPerf/packages/feedsim/install_feedsim.sh
-DCPerf/packages/tao_bench/install_tao_bench_x86_64.sh
