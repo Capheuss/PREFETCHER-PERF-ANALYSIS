@@ -11,10 +11,11 @@ The project is structured as follows:
 
 ```
 ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
-├── job_files/       # Temporary SLURM job files (auto-generated, auto-deleted)
-├── results/         # Simulation output, organized by date and run index
-├── traces/          # SPEC CPU ChampSim trace files
-└── scripts/         # Utility scripts (e.g. trace download)
+├── benchmark_binaries/  # Compiled binaries for custom trace generation workloads
+├── job_files/           # Temporary SLURM job files (auto-generated, auto-deleted)
+├── results/             # Simulation output, organized by date and run index
+├── traces/              # SPEC CPU ChampSim trace files (tracked via Git LFS)
+└── scripts/             # Utility scripts
 ```
 
 ---
@@ -36,17 +37,18 @@ ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
 git submodule update --init --recursive
 ```
 
-### 2. Download SPEC ChampSim Traces
+### 2. Obtain SPEC ChampSim Traces
 
-Submit a batch job to download all SPEC CPU traces from the [DPC3 ChampSim Trace Repository](https://dpc3.compas.cs.stonybrook.edu/champsim-traces/speccpu/).
+SPEC CPU trace files are tracked via **Git LFS** and are included directly in this repository — no separate download step is required. After cloning (with LFS enabled), the `traces/` directory will be populated automatically.
+
+If Git LFS is not yet installed on your system:
 
 ```bash
-cd ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459
-mkdir job_files
-sbatch --mail-user=<user@utexas.edu> scripts/download_spectraces.slurm
+# On TACC Lonestar6
+module load git-lfs
+git lfs install
+git lfs pull
 ```
-
-> **Note:** Replace `<user@utexas.edu>` with your UT email address before submitting.
 
 ### 3. Configure AutoChamp
 
@@ -84,4 +86,5 @@ results/
 
 ## Notes
 
-*(To be updated as the project develops)*
+- **Traces via Git LFS:** All SPEC CPU ChampSim trace files in `traces/` are stored using Git Large File Storage (LFS). Cloning this repo without LFS support will result in pointer files rather than the actual trace data. Run `git lfs pull` after cloning if traces are missing.
+- **`benchmark_binaries/`:** This directory holds compiled binaries for all custom workloads used to generate project-specific ChampSim traces. Each subdirectory corresponds to a benchmark whose traces are being collected for simulation.
