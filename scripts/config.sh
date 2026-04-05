@@ -32,7 +32,8 @@ export CHAMPSIM_TRACER="${REPO_ROOT}/ChampSim/tracer/pin/obj-intel64/champsim_tr
 # SimPoint
 # ============================================================
 # Set to your SimPoint binary path
-export SIMPOINT="${SIMPOINT:-/path/to/SimPoint.3.2/bin/simpoint}"
+export SIMPOINT_SRC="${SIMPOINT_SRC:-/path/to/SimPoint.3.2}"
+export SIMPOINT="${SIMPOINT_SRC}/bin/simpoint"
 
 # ============================================================
 # DCPerf benchmark binaries
