@@ -1,36 +1,28 @@
 #!/bin/bash
 # generate_traces.sh
-# Generates ChampSim traces for a DCPerf benchmark using SimPoint output.
-#
-# Workflow:
-#   1. Reads .simpoints and .weights files from SimPoint output
-#   2. Computes skip (-s) and trace (-t) values for each simulation point
-#   3. Runs champsim_tracer.so once per simulation point
+# User-facing entry point for ChampSim trace generation.
+# Validates inputs and submits generate_traces.slurm to the SLURM scheduler.
 #
 # Usage:
-#   bash scripts/generate_traces.sh -b <benchmark> -c <command> [options]
+#   bash scripts/generate_traces.sh -b <benchmark> [options]
 #
 # Required:
-#   -b BENCHMARK    benchmark name (feedsim, taobench, django)
-#   -c COMMAND      full command to run the benchmark binary (quoted)
+#   -b BENCHMARK    benchmark name (feedsim, taobench, or django)
 #
 # Optional:
-#   -i INTERVAL     instruction interval size used during BBV collection (default: 100000000)
-#   -t TRACE_LEN    instructions to trace per simulation point (default: 50000000)
-#   -s SIMPOINTS    path to .simpoints file (default: vectors/<benchmark>.T.0.simpoints)
-#   -w WEIGHTS      path to .weights file (default: vectors/<benchmark>.T.0.weights)
-#   -o OUTPUT_DIR   output directory for traces (default: traces/dcperf/<benchmark>)
-#   -n NUM_THREADS  number of parallel trace jobs (default: 1)
+#   -q QUEUE        SLURM queue/partition (default: skx, use skx-dev for testing)
+#   -i INTERVAL     BBV interval size in instructions (default: 200000000)
+#   -t TRACE_LEN    instructions to trace per simpoint (default: 250000000)
+#   -w WARMUP       seconds to wait for server warmup (default: 60)
+#   -k MAXK         max number of SimPoint clusters (default: 30)
 #
 # Example:
-#   source scripts/config.sh
-#   bash scripts/generate_traces.sh \
-#       -b feedsim \
-#       -c "${FEEDSIM_SERVER} --port=11222 --threads=48 --cpu_threads=32"
+#   bash scripts/generate_traces.sh -b feedsim
+#   bash scripts/generate_traces.sh -b taobench -q skx-dev -i 100000000
 #
 # Prerequisites:
-#   - source scripts/config.sh (sets PIN, CHAMPSIM_TRACER, VECTORS_DIR, TRACES_DIR)
-#   - SimPoint must have been run to produce .simpoints and .weights files
+#   - Update scripts/config.sh with your PIN_ROOT, SIMPOINT_SRC, and EMAIL
+#   - source scripts/config.sh
 
 set -Eeuo pipefail
 
@@ -41,173 +33,106 @@ REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/..")"
 # Defaults
 # ============================================================
 BENCHMARK=""
-COMMAND=""
-INTERVAL=100000000
-TRACE_LEN=50000000
-SIMPOINTS_FILE=""
-WEIGHTS_FILE=""
-OUTPUT_DIR=""
-NUM_THREADS=1
+QUEUE="skx"
+INTERVAL=200000000
+TRACE_LEN=250000000
+WARMUP=60
+MAXK=30
 
 # ============================================================
 # Parse arguments
 # ============================================================
 usage() {
-    echo "Usage: bash scripts/generate_traces.sh -b <benchmark> -c <command> [options]"
+    echo "Usage: bash scripts/generate_traces.sh -b <benchmark> [options]"
     echo ""
     echo "Required:"
     echo "  -b BENCHMARK    benchmark name (feedsim, taobench, django)"
-    echo "  -c COMMAND      full command to run the benchmark binary (quoted)"
     echo ""
     echo "Optional:"
-    echo "  -i INTERVAL     interval size used during BBV collection (default: 100000000)"
-    echo "  -t TRACE_LEN    instructions to trace per simpoint (default: 50000000)"
-    echo "  -s SIMPOINTS    path to .simpoints file"
-    echo "  -w WEIGHTS      path to .weights file"
-    echo "  -o OUTPUT_DIR   output directory for traces"
-    echo "  -n NUM_THREADS  parallel trace jobs (default: 1)"
+    echo "  -q QUEUE        SLURM queue (default: skx, use skx-dev for testing)"
+    echo "  -i INTERVAL     BBV interval size (default: 200000000)"
+    echo "  -t TRACE_LEN    instructions to trace per simpoint (default: 250000000)"
+    echo "  -w WARMUP       server warmup seconds (default: 60)"
+    echo "  -k MAXK         max SimPoint clusters (default: 30)"
     exit 1
 }
 
-while getopts "b:c:i:t:s:w:o:n:h" opt; do
+while getopts "b:q:i:t:w:k:h" opt; do
     case $opt in
         b) BENCHMARK="${OPTARG}" ;;
-        c) COMMAND="${OPTARG}" ;;
+        q) QUEUE="${OPTARG}" ;;
         i) INTERVAL="${OPTARG}" ;;
         t) TRACE_LEN="${OPTARG}" ;;
-        s) SIMPOINTS_FILE="${OPTARG}" ;;
-        w) WEIGHTS_FILE="${OPTARG}" ;;
-        o) OUTPUT_DIR="${OPTARG}" ;;
-        n) NUM_THREADS="${OPTARG}" ;;
+        w) WARMUP="${OPTARG}" ;;
+        k) MAXK="${OPTARG}" ;;
         h) usage ;;
         *) usage ;;
     esac
 done
 
-if [ -z "${BENCHMARK}" ] || [ -z "${COMMAND}" ]; then
-    echo "ERROR: -b and -c are required."
+# ============================================================
+# Validate benchmark
+# ============================================================
+if [ -z "${BENCHMARK}" ]; then
+    echo "ERROR: -b BENCHMARK is required."
     usage
 fi
 
+case "${BENCHMARK}" in
+    feedsim|taobench|django) ;;
+    *) echo "ERROR: BENCHMARK must be feedsim, taobench, or django. Got: ${BENCHMARK}"; exit 1 ;;
+esac
+
 # ============================================================
-# Validate environment
+# Validate config.sh has been sourced
 # ============================================================
-if [ -z "${PIN:-}" ] || [ -z "${CHAMPSIM_TRACER:-}" ]; then
-    echo "ERROR: PIN and CHAMPSIM_TRACER not set."
-    echo "Run: source scripts/config.sh"
+if [ -z "${PIN:-}" ] || [ -z "${EMAIL:-}" ]; then
+    echo "ERROR: config.sh has not been sourced."
+    echo "Update scripts/config.sh with your paths and email, then run:"
+    echo "  source scripts/config.sh"
     exit 1
 fi
 
-if ! [ -f "${PIN}" ]; then
-    echo "ERROR: PIN not found at ${PIN}"
-    exit 1
-fi
-
-if ! [ -f "${CHAMPSIM_TRACER}" ]; then
-    echo "ERROR: ChampSim tracer not found at ${CHAMPSIM_TRACER}"
+if [ "${EMAIL}" = "your.email@example.com" ]; then
+    echo "ERROR: EMAIL is still set to the placeholder in scripts/config.sh."
+    echo "Update the EMAIL variable in scripts/config.sh before submitting."
     exit 1
 fi
 
 # ============================================================
-# Set default paths
+# Validate slurm script exists
 # ============================================================
-VECTORS_DIR="${VECTORS_DIR:-${REPO_ROOT}/vectors}"
-TRACES_DIR_BASE="${TRACES_DIR:-${REPO_ROOT}/traces/dcperf}"
-
-[ -z "${SIMPOINTS_FILE}" ] && SIMPOINTS_FILE="${VECTORS_DIR}/${BENCHMARK}.T.0.simpoints"
-[ -z "${WEIGHTS_FILE}" ]   && WEIGHTS_FILE="${VECTORS_DIR}/${BENCHMARK}.T.0.weights"
-[ -z "${OUTPUT_DIR}" ]     && OUTPUT_DIR="${TRACES_DIR_BASE}/${BENCHMARK}"
-
-# ============================================================
-# Validate SimPoint files
-# ============================================================
-if ! [ -f "${SIMPOINTS_FILE}" ]; then
-    echo "ERROR: SimPoints file not found: ${SIMPOINTS_FILE}"
-    echo "Run SimPoint first:"
-    echo "  \${SIMPOINT} -loadFVFile ${VECTORS_DIR}/${BENCHMARK}.T.0.bb \\"
-    echo "      -saveSimpoints ${SIMPOINTS_FILE} \\"
-    echo "      -saveSimpointWeights ${WEIGHTS_FILE} -maxK 30"
+SLURM_SCRIPT="${SCRIPT_DIR}/generate_traces.slurm"
+if ! [ -f "${SLURM_SCRIPT}" ]; then
+    echo "ERROR: SLURM script not found at ${SLURM_SCRIPT}"
     exit 1
 fi
 
-if ! [ -f "${WEIGHTS_FILE}" ]; then
-    echo "ERROR: Weights file not found: ${WEIGHTS_FILE}"
-    exit 1
-fi
-
-mkdir -p "${OUTPUT_DIR}"
-
+# ============================================================
+# Submit job
+# ============================================================
 echo "============================================"
-echo "  ChampSim Trace Generation"
-echo "  Benchmark:  ${BENCHMARK}"
-echo "  Interval:   ${INTERVAL}"
-echo "  Trace len:  ${TRACE_LEN}"
-echo "  SimPoints:  ${SIMPOINTS_FILE}"
-echo "  Weights:    ${WEIGHTS_FILE}"
-echo "  Output:     ${OUTPUT_DIR}"
+echo "  Submitting ChampSim Trace Generation Job"
+echo "  Benchmark: ${BENCHMARK}"
+echo "  Queue:     ${QUEUE}"
+echo "  Interval:  ${INTERVAL}"
+echo "  TraceLEN:  ${TRACE_LEN}"
+echo "  Warmup:    ${WARMUP}s"
+echo "  MaxK:      ${MAXK}"
+echo "  Email:     ${EMAIL}"
 echo "============================================"
-echo ""
 
-# ============================================================
-# Parse simpoints file and generate traces
-# ============================================================
-# .simpoints format: <simpoint_index> <cluster_id>
-# skip = simpoint_index * interval_size
-# Each line: "simpoint_number cluster_id"
-
-PIDS=()
-SP_NUM=0
-
-while IFS=' ' read -r sp_index cluster_id; do
-    # Skip empty lines or comments
-    [[ -z "${sp_index}" || "${sp_index}" == \#* ]] && continue
-
-    SKIP=$(( sp_index * INTERVAL ))
-    TRACE_OUT="${OUTPUT_DIR}/${BENCHMARK}_sp${SP_NUM}_cluster${cluster_id}.champsim.xz"
-
-    # Get weight for this simulation point
-    WEIGHT=$(awk -v idx="${SP_NUM}" 'NR==idx+1{print $1}' "${WEIGHTS_FILE}")
-
-    echo "[SP ${SP_NUM}] cluster=${cluster_id} skip=${SKIP} trace_len=${TRACE_LEN} weight=${WEIGHT}"
-    echo "  Output: ${TRACE_OUT}"
-
-    # Run champsim_tracer for this simulation point
-    ${PIN} -t "${CHAMPSIM_TRACER}" \
-        -o "${TRACE_OUT}" \
-        -s "${SKIP}" \
-        -t "${TRACE_LEN}" \
-        -- ${COMMAND} &
-
-    PIDS+=($!)
-    SP_NUM=$(( SP_NUM + 1 ))
-
-    # Throttle parallel jobs
-    if [ "${#PIDS[@]}" -ge "${NUM_THREADS}" ]; then
-        for pid in "${PIDS[@]}"; do
-            wait "${pid}"
-        done
-        PIDS=()
-    fi
-
-done < "${SIMPOINTS_FILE}"
-
-# Wait for any remaining jobs
-for pid in "${PIDS[@]}"; do
-    wait "${pid}"
-done
+JOB_ID=$(sbatch \
+    --partition="${QUEUE}" \
+    --export=ALL,BENCHMARK="${BENCHMARK}",INTERVAL="${INTERVAL}",TRACE_LEN="${TRACE_LEN}",WARMUP="${WARMUP}",MAXK="${MAXK}" \
+    "${SLURM_SCRIPT}" | awk '{print $NF}')
 
 echo ""
-echo "============================================"
-echo "  Trace generation complete!"
-echo "  Generated ${SP_NUM} traces in ${OUTPUT_DIR}/"
+echo "Job submitted successfully!"
+echo "  Job ID:  ${JOB_ID}"
+echo "  Logs:    job_files/trace_DCPerf_Trace_${JOB_ID}.o"
+echo "           job_files/trace_DCPerf_Trace_${JOB_ID}.e"
 echo ""
-echo "  Summary:"
-SP_NUM=0
-while IFS=' ' read -r sp_index cluster_id; do
-    [[ -z "${sp_index}" || "${sp_index}" == \#* ]] && continue
-    WEIGHT=$(awk -v idx="${SP_NUM}" 'NR==idx+1{print $1}' "${WEIGHTS_FILE}")
-    TRACE_OUT="${OUTPUT_DIR}/${BENCHMARK}_sp${SP_NUM}_cluster${cluster_id}.champsim.xz"
-    echo "    SP${SP_NUM}: skip=$(( sp_index * INTERVAL )) weight=${WEIGHT} -> $(basename ${TRACE_OUT})"
-    SP_NUM=$(( SP_NUM + 1 ))
-done < "${SIMPOINTS_FILE}"
-echo "============================================"
+echo "Monitor with:"
+echo "  squeue -j ${JOB_ID}"
+echo "  tail -f job_files/trace_DCPerf_Trace_${JOB_ID}.o"

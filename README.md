@@ -25,10 +25,21 @@ ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
 ├── results/                  # Simulation output, organized by date and run index
 ├── scripts/                  # Utility and setup scripts
 │   ├── config.sh             # Central tool path configuration (source before running pipeline)
-│   ├── setup_feedsim.sh      # Full FeedSim build + binary copy for Stampede3
-│   ├── setup_taobench.sh     # Full TaoBench build + binary copy for Stampede3
-│   ├── setup_django.sh       # Full Django build + artifact copy for Stampede3
 │   ├── setup_tools.sh        # Builds bbtrace.so, SimPoint, and ChampSim tracer
+│   ├── generate_traces.sh    # Submits trace generation SLURM job
+│   ├── download_spectraces.sh # Submits SPEC trace download SLURM job
+│   ├── add_workloads.sh      # Generates cvp_subset.txt from trace directories
+│   ├── setup_benchmark/                # Benchmark build + binary copy scripts
+│   │   ├── setup_feedsim.sh
+│   │   ├── setup_taobench.sh
+│   │   └── setup_django.sh
+│   ├── run/                  # Benchmark trace collection scripts (BBV + ChampSim)
+│   │   ├── run_feedsim_trace.sh
+│   │   ├── run_taobench_trace.sh
+│   │   └── run_django_trace.sh
+│   ├── slurms/               # SLURM job scripts (called by their .sh counterparts)
+│   │   ├── generate_traces.slurm
+│   │   └── download_spectraces.slurm
 │   └── installation_patches/ # Patched DCPerf install scripts for Stampede3
 │       ├── install_feedsim.sh
 │       ├── install_tao_bench_x86_64.sh
@@ -36,6 +47,9 @@ ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
 │       └── install_django_workload_x86_64_centos9.sh
 ├── vectors/                  # BBV output files for SimPoint (gitignored, can be large)
 └── traces/                   # ChampSim trace files (tracked via Git LFS)
+    ├── cpu2006/              # SPEC CPU2006 traces
+    ├── cpu2017/              # SPEC CPU2017 traces
+    └── dcperf/               # All DCPerf traces (FeedSim, TaoBench, Django)
 ```
 
 ---
@@ -171,7 +185,7 @@ idev -m 120
 ### Installing FeedSim (~30-60 minutes)
 
 ```bash
-bash scripts/setup_feedsim.sh
+bash scripts/setup/setup_feedsim.sh
 ```
 
 Requires modules: `gcc/13.2.0`, `cmake/4.1.1`, `ninja/1.13.1`, `boost/1.86.0`
@@ -181,7 +195,7 @@ Output binaries: `benchmark_binaries/DCPerf/feedsim/`
 ### Installing TaoBench (~45-90 minutes)
 
 ```bash
-bash scripts/setup_taobench.sh
+bash scripts/setup/setup_taobench.sh
 ```
 
 Requires modules: `gcc/13.2.0`, `cmake/4.1.1`, `ninja/1.13.1`, `boost/1.86.0`
@@ -191,7 +205,7 @@ Output binaries: `benchmark_binaries/DCPerf/taobench/`
 ### Installing Django (~60-90 minutes)
 
 ```bash
-bash scripts/setup_django.sh
+bash scripts/setup/setup_django.sh
 ```
 
 Requires modules: `gcc/13.2.0`, `cmake/4.1.1`
@@ -228,7 +242,23 @@ The install scripts in `scripts/installation_patches/` apply all required change
 
 ## Trace Generation Tool Setup
 
-Three tools are required for the full PIN → SimPoint → ChampSim pipeline. Build them all with:
+Three tools are required for the full PIN → SimPoint → ChampSim pipeline.
+
+### Tool Locations and Configuration
+
+Before building or running any pipeline scripts, update the path variables in `scripts/config.sh` to match your system, then source it:
+
+```bash
+# 1. Open scripts/config.sh and update these two lines:
+#      PIN_ROOT="${PIN_ROOT:-/path/to/pin-3.30}"
+#      SIMPOINT="${SIMPOINT:-/path/to/SimPoint.3.2/bin/simpoint}"
+#    Stampede3 (cmr4983) paths are already noted as comments in config.sh.
+
+# 2. Source config.sh once per shell session before running any scripts:
+source scripts/config.sh
+```
+
+Then build all three tools with:
 
 ```bash
 bash scripts/setup_tools.sh
@@ -239,31 +269,6 @@ This builds:
 - **`simpoint`** — SimPoint 3.2, clusters BBV data to identify representative simulation points. Downloaded and built at `$SIMPOINT_SRC`.
 - **`champsim_tracer.so`** — PIN tool that generates ChampSim-format traces at identified simulation points. Source lives in `ChampSim/tracer/pin/`.
 
-### Required Environment Variables
-
-Before running `setup_tools.sh` or any trace generation scripts, set the following environment variables. The scripts will fail with a clear error if they are not set.
-
-```bash
-# Path to your Intel PIN installation
-export PIN_ROOT=/path/to/pin-3.30
-
-# Path to SimPoint 3.2 source directory (downloaded automatically if missing)
-export SIMPOINT_SRC=/path/to/SimPoint.3.2
-```
-
-These can also be set inline:
-```bash
-PIN_ROOT=/path/to/pin-3.30 SIMPOINT_SRC=/path/to/SimPoint.3.2 bash scripts/setup_tools.sh
-```
-
-On Stampede3 (cmr4983):
-```bash
-export PIN_ROOT=/work2/11289/cmr4983/stampede3/Lab3/pin-3.30
-export SIMPOINT_SRC=/work2/11289/cmr4983/stampede3/SimPoint.3.2
-```
-
-### Tool Locations
-
 | Tool | Path |
 |------|------|
 | PIN binary | `$PIN_ROOT/pin` |
@@ -271,81 +276,80 @@ export SIMPOINT_SRC=/work2/11289/cmr4983/stampede3/SimPoint.3.2
 | simpoint | `$SIMPOINT_SRC/bin/simpoint` |
 | champsim_tracer.so | `ChampSim/tracer/pin/obj-intel64/champsim_tracer.so` |
 
-All paths are exported as variables in `scripts/config.sh` (`$PIN`, `$BBV_TOOL`, `$SIMPOINT`, `$CHAMPSIM_TRACER`). Always source this file before running any pipeline commands.
-
 ### Build Notes
 
-Both `bbtrace.so` and SimPoint 3.2 were written for older GCC versions. `setup_tools.sh` automatically applies all required patches for GCC 13 compatibility:
-- Replaces deprecated PIN macros (`LOCALVAR`, `LOCALFUN`, `LOCALTYPE`) with standard C++ equivalents
+SimPoint 3.2 was written for older GCC versions. `setup_tools.sh` automatically applies all required patches for GCC 13 compatibility:
 - Adds missing `#include <iostream>`, `#include <cstring>`, `#include <climits>` headers
 - Adds `using namespace std` where needed
 - Fixes `ifstream`/`ofstream` to `bool` implicit conversion removed in GCC 13
+
+`bbtrace.cpp` in `bbv_tracer/` is already patched for GCC 13 — no additional fixes needed at build time.
 
 ---
 
 ## Trace Generation Pipeline
 
-Once tools are built, set environment variables and source `config.sh` before running any pipeline step:
-
-```bash
-export PIN_ROOT=/path/to/pin-3.30
-export SIMPOINT_SRC=/path/to/SimPoint.3.2
-source scripts/config.sh
-```
+Once tools are built and `config.sh` has been sourced (see [Tool Locations and Configuration](#tool-locations-and-configuration)), the pipeline is three steps.
 
 ### Step 1 — Collect BBVs with PIN
 
-Run the target binary under PIN with `bbtrace.so` while the workload is under load. The interval size controls SimPoint granularity — 100M instructions is a common choice.
+Use the benchmark-specific wrapper scripts — they handle starting the server under PIN and launching the load generator automatically. BBV output goes to `vectors/` (gitignored).
 
-**FeedSim** — start the client in a separate terminal to generate load:
 ```bash
-mkdir -p ${VECTORS_DIR}
-${PIN} -t ${BBV_TOOL} -o ${VECTORS_DIR}/feedsim -interval 100000000 \
-    -- ${FEEDSIM_SERVER} --port=11222 --threads=48 --cpu_threads=32
+bash scripts/run/run_feedsim_trace.sh --mode bbv
+# produces: vectors/feedsim.T.0.bb
+
+bash scripts/run/run_taobench_trace.sh --mode bbv
+# produces: vectors/taobench.T.0.bb
+
+bash scripts/run/run_django_trace.sh --mode bbv
+# produces: vectors/django.T.0.bb
 ```
 
-**TaoBench** — start the client in a separate terminal:
+Override the default interval size (100M instructions) if needed:
 ```bash
-${PIN} -t ${BBV_TOOL} -o ${VECTORS_DIR}/taobench -interval 100000000 \
-    -- ${TAOBENCH_SERVER} -c 180000 -u nobody -m 16384 -t 16 -B binary -p 11211
-```
-
-**Django** — start the full benchmark first, then attach PIN to the running uWSGI process:
-```bash
-# Terminal 1: start benchmark
-cd DCPerf && ./benchpress_cli.py run django_workload_default
-
-# Terminal 2: attach PIN to running uWSGI
-UWSGI_PID=$(pgrep -f "uwsgi --ini" | head -1)
-${PIN} -pid ${UWSGI_PID} -t ${BBV_TOOL} -o ${VECTORS_DIR}/django -interval 100000000
+bash scripts/run/run_feedsim_trace.sh --mode bbv --interval 50000000
 ```
 
 ### Step 2 — Run SimPoint
 
+Run SimPoint on the `.bb` file to identify representative simulation points:
+
 ```bash
+# Replace <benchmark> with feedsim, taobench, or django
 ${SIMPOINT} \
-    -loadFVFile ${VECTORS_DIR}/feedsim.T.0.bb \
-    -saveSimpoints ${VECTORS_DIR}/feedsim.simpoints \
-    -saveSimpointWeights ${VECTORS_DIR}/feedsim.weights \
+    -loadFVFile ${VECTORS_DIR}/<benchmark>.T.0.bb \
+    -saveSimpoints ${VECTORS_DIR}/<benchmark>.T.0.simpoints \
+    -saveSimpointWeights ${VECTORS_DIR}/<benchmark>.T.0.weights \
     -maxK 30
 ```
 
 ### Step 3 — Generate ChampSim Traces
 
-Use the SimPoint output to determine `-s` (instructions to skip) and `-t` (instructions to trace) for the ChampSim tracer. Run once per simulation point.
+The wrapper scripts read the SimPoint output, compute skip/trace values for each simulation point, and run `champsim_tracer.so` automatically — once per simulation point. All traces land in `traces/dcperf/<benchmark>/`.
 
 ```bash
-mkdir -p ${TRACES_DIR}/feedsim
-
-# Example: simulation point starting at 500M instructions, trace 50M instructions
-${PIN} -t ${CHAMPSIM_TRACER} \
-    -o ${TRACES_DIR}/feedsim/feedsim_sp0.champsim.xz \
-    -s 500000000 \
-    -t 50000000 \
-    -- ${FEEDSIM_SERVER} --port=11222 --threads=48 --cpu_threads=32
+bash scripts/run/run_feedsim_trace.sh --mode trace
+bash scripts/run/run_taobench_trace.sh --mode trace
+bash scripts/run/run_django_trace.sh --mode trace
 ```
 
-Place generated traces in `traces/dcperf/<benchmark>/` and commit via Git LFS.
+Optional flags:
+```bash
+bash scripts/run/run_feedsim_trace.sh \
+    --mode trace \
+    --interval 100000000 \   # must match interval used in Step 1
+    --trace-len 50000000 \   # instructions to trace per simulation point
+    --warmup 30               # seconds to wait before starting load
+```
+
+Traces are named `<benchmark>_sp<N>_cluster<C>.champsim.xz`. Commit to the repo via Git LFS:
+
+```bash
+git add traces/dcperf/
+git commit -m "Add DCPerf ChampSim traces"
+git push
+```
 
 ---
 

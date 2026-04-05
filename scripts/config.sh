@@ -7,8 +7,15 @@
 #   source "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 
 # ============================================================
+# User configuration
+# ============================================================
+# Set to your email address for SLURM job notifications
+export EMAIL="${EMAIL:-your.email@example.com}"
+
+# ============================================================
 # PIN
 # ============================================================
+# Set to your PIN installation directory
 export PIN_ROOT="${PIN_ROOT:-/path/to/pin-3.30}"
 export PIN="${PIN_ROOT}/pin"
 
@@ -16,7 +23,7 @@ export PIN="${PIN_ROOT}/pin"
 # PIN Tools
 # ============================================================
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/..")"
+export REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/..")"
 
 export BBV_TOOL="${REPO_ROOT}/bbv_tracer/obj-intel64/bbtrace.so"
 export CHAMPSIM_TRACER="${REPO_ROOT}/ChampSim/tracer/pin/obj-intel64/champsim_tracer.so"
@@ -24,6 +31,7 @@ export CHAMPSIM_TRACER="${REPO_ROOT}/ChampSim/tracer/pin/obj-intel64/champsim_tr
 # ============================================================
 # SimPoint
 # ============================================================
+# Set to your SimPoint binary path
 export SIMPOINT="${SIMPOINT:-/path/to/SimPoint.3.2/bin/simpoint}"
 
 # ============================================================
@@ -38,7 +46,11 @@ export DJANGO_UWSGI="${REPO_ROOT}/benchmark_binaries/DCPerf/django/uwsgi"
 # ============================================================
 # Trace output directory
 # ============================================================
-export TRACES_DIR="${REPO_ROOT}/traces/dcperf"
+export TRACES_DIR="${REPO_ROOT}/traces"
+export DCPERF_TRACES_DIR="${TRACES_DIR}/dcperf"
+export MLPERF_TRACES_DIR="${TRACES_DIR}/mlperf"
+export CPU2017_TRACES_DIR="${TRACES_DIR}/cpu2017"
+export CPU2006_TRACES_DIR="${TRACES_DIR}/cpu2006"
 
 # ============================================================
 # BBV vector output directory (gitignored - can be large)
