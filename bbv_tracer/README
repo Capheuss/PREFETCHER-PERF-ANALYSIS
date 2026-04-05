@@ -1,45 +1,95 @@
-Download the right PinPoints kit for your platform + compiler.
+# bbv_tracer
 
-* Building PinPoints tools:
-    %cd <your_pin-kit_location>/PinPoints
-    % make
-Assuming you have the right kit + compiler, this will create isimpoint, controller, branch_predictor,  and bbtrace and copy them to the 'bin' sub-directory.
+PIN tool that collects Basic Block Vectors (BBVs) in SimPoint FV format for use with the SimPoint phase analysis tool.
 
-* Building Simpoint tool:
-Obtain the latest (3.*) SimPoint tool from UCSD 
-[ http://www-cse.ucsd.edu/~calder/simpoint/ ], build the 'simpoint' binary
-for your platform and copy it to the 'bin' sub-directory.
-    
-* Generating PinPoints for your application:
-Start with the script 'runpinpoints.template.sh'; change various variables 
-as suggested by CHANGEME in the script.
+## Overview
 
-Parameters you must set:
+`bbtrace.cpp` instruments a target binary with Intel PIN and outputs a `.bb` file in SimPoint's sparse feature vector format — one `T:` line per instruction interval containing block execution counts. This output feeds directly into SimPoint without any post-processing conversion.
 
-PATH : Make sure 'simpoint' and 'pin' are in your PATH 
-        Add the directories (from a pin kit) PinPoints and PinPoints/bin to 
-         your PATH.
-WORKDIR : to point to your work-directory.
+This tool is a modified version of the original `bbtrace.cpp` from the PinPoints toolkit. Key changes from the original:
 
-PROGRAM and INPUT : Only used to name your PinPoints files.
+- Outputs SimPoint FV format (`T: :blockid:count ...`) directly instead of a raw sequential block ID trace
+- Adds an `-interval` knob to control instruction interval size (default 100M)
+- Removes the per-program-end summary block that was only useful for the raw format
+- Applies GCC 13 compatibility fixes (removed deprecated PIN macros, added missing headers)
 
-COMMAND : The actual command to run your application.
+## Building
 
-Parameters you can set:
+Requires Intel PIN. Set `PIN_ROOT` to your PIN installation and build with:
 
-SLICE_SIZE, MAXK, CUTOFF
+```bash
+make PIN_ROOT=/path/to/pin TARGET=intel64 obj-intel64/bbtrace.so
+```
 
-The modified script, will run your base.exe natively,
-under 'isimpoint' to generate basic block profile, run "simpoint" to generate 
-a PinPoints file, and check that the PinPoints can be reached using 
-'controller'.
+Or use the repo's setup script which handles building automatically:
 
-How to use PinPoints generated with your Pintool?
-------------------------------------------------
-You need to base your  your simulator/trace-generator pintool on 
-'PinPoints/controller.cpp' and run it in a similar manner with "-ppfile".
+```bash
+PIN_ROOT=/path/to/pin bash scripts/setup_tools.sh
+```
 
-----------------------
--Harish Patil
+The pre-compiled `obj-intel64/bbtrace.so` targets x86_64 (Stampede3 SKX nodes). Rebuild if running on a different architecture.
 
-Send questions to pinheads@yahoogroups.com
+## Usage
+
+```bash
+$PIN_ROOT/pin -t bbv_tracer/obj-intel64/bbtrace.so \
+    -o <output_prefix> \
+    -interval <interval_size> \
+    -- <target_binary> [args]
+```
+
+Output files are named `<output_prefix>.T.<thread_id>.bb` — one per thread.
+
+### Options
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `-o` | `bbtrace.bb` | Output file prefix |
+| `-interval` | `100000000` | Instruction interval size (100M) |
+| `-pid` | `0` | Include PID in output filename |
+
+### Example
+
+```bash
+PIN_ROOT=/path/to/pin
+$PIN_ROOT/pin -t bbv_tracer/obj-intel64/bbtrace.so \
+    -o vectors/feedsim \
+    -interval 100000000 \
+    -- benchmark_binaries/DCPerf/feedsim/LeafNodeRank --port=11222
+# produces: vectors/feedsim.T.0.bb
+```
+
+## Output Format
+
+Each line in the output `.bb` file represents one instruction interval:
+
+```
+T :1:48 :3:24 :4:12 :7:22 :8:54 ...
+```
+
+Where `:block_id:count` pairs list only the blocks that executed at least once in that interval (sparse representation). This format is the direct input for SimPoint's `-loadFVFile` flag.
+
+## Full Pipeline
+
+This tool is step 1 of the trace generation pipeline. See the repo README for the full flow:
+
+```
+PIN + bbtrace.so → vectors/<benchmark>.T.0.bb
+                          ↓
+                       SimPoint
+                          ↓
+              vectors/<benchmark>.T.0.simpoints
+              vectors/<benchmark>.T.0.weights
+                          ↓
+               PIN + champsim_tracer.so
+                          ↓
+              traces/dcperf/<benchmark>/*.champsim.xz
+```
+
+Use the benchmark-specific wrapper scripts for the full pipeline:
+
+```bash
+bash scripts/run_feedsim_trace.sh --mode bbv    # collect BBVs
+bash scripts/run_taobench_trace.sh --mode bbv
+bash scripts/run_django_trace.sh --mode bbv
+```
