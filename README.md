@@ -185,7 +185,7 @@ idev -m 120
 ### Installing FeedSim (~30-60 minutes)
 
 ```bash
-bash scripts/setup/setup_feedsim.sh
+bash scripts/setup_benchmark/setup_feedsim.sh
 ```
 
 Requires modules: `gcc/13.2.0`, `cmake/4.1.1`, `ninja/1.13.1`, `boost/1.86.0`
@@ -195,7 +195,7 @@ Output binaries: `benchmark_binaries/DCPerf/feedsim/`
 ### Installing TaoBench (~45-90 minutes)
 
 ```bash
-bash scripts/setup/setup_taobench.sh
+bash scripts/setup_benchmark/setup_taobench.sh
 ```
 
 Requires modules: `gcc/13.2.0`, `cmake/4.1.1`, `ninja/1.13.1`, `boost/1.86.0`
@@ -205,7 +205,7 @@ Output binaries: `benchmark_binaries/DCPerf/taobench/`
 ### Installing Django (~60-90 minutes)
 
 ```bash
-bash scripts/setup/setup_django.sh
+bash scripts/setup_benchmark/setup_django.sh
 ```
 
 Requires modules: `gcc/13.2.0`, `cmake/4.1.1`
@@ -252,7 +252,6 @@ Before building or running any pipeline scripts, update the path variables in `s
 # 1. Open scripts/config.sh and update these two lines:
 #      PIN_ROOT="${PIN_ROOT:-/path/to/pin-3.30}"
 #      SIMPOINT="${SIMPOINT:-/path/to/SimPoint.3.2/bin/simpoint}"
-#    Stampede3 (cmr4983) paths are already noted as comments in config.sh.
 
 # 2. Source config.sh once per shell session before running any scripts:
 source scripts/config.sh
@@ -306,7 +305,7 @@ bash scripts/run/run_django_trace.sh --mode bbv
 # produces: vectors/django.T.0.bb
 ```
 
-Override the default interval size (100M instructions) if needed:
+Override the default interval size (200M instructions) if needed:
 ```bash
 bash scripts/run/run_feedsim_trace.sh --mode bbv --interval 50000000
 ```
