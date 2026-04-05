@@ -14,15 +14,14 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/..")"
 
-# Default paths (override via env)
-PIN_ROOT="${PIN_ROOT:-/path/to/pin-3.30}"
-SIMPOINT_SRC="${SIMPOINT_SRC:-/path/to/SimPoint.3.2}"
+# Source config.sh to get REPO_ROOT and all exported paths.
+# PIN_ROOT and SIMPOINT_SRC in config.sh use ${VAR:-default} so any values
+# already set in the environment (by the user) take precedence.
+source "${SCRIPT_DIR}/config.sh"
 
 BBV_TOOL="${REPO_ROOT}/bbv_tracer/obj-intel64/bbtrace.so"
 CHAMPSIM_TRACER="${REPO_ROOT}/ChampSim/tracer/pin/obj-intel64/champsim_tracer.so"
-SIMPOINT_BIN="${SIMPOINT_SRC}/bin/simpoint"
 
 echo "============================================"
 echo "  Tool Setup"
@@ -57,20 +56,9 @@ if ! [ -d "${BBV_DIR}" ]; then
     exit 1
 fi
 
-# Skip if already built (pre-compiled x86_64 binary committed to repo)
+# bbtrace.cpp in this repo is already patched for GCC 13 — build directly
 if ! [ -f "${BBV_TOOL}" ]; then
     cd "${BBV_DIR}"
-
-    # Apply GCC 13 compatibility patches
-    sed -i 's/LOCALTYPE typedef/typedef/g' bbtrace.cpp 2>/dev/null || true
-    sed -i 's/LOCALVAR /static /g' bbtrace.cpp 2>/dev/null || true
-    sed -i 's/LOCALFUN /static /g' bbtrace.cpp 2>/dev/null || true
-    grep -q "using namespace std" bbtrace.cpp || \
-        sed -i 's/#include "instlib.H"/#include "instlib.H"\nusing namespace std;/' bbtrace.cpp
-    grep -q "#include <unistd.h>" bbtrace.cpp || \
-        sed -i 's/#include "instlib.H"/#include "instlib.H"\n#include <unistd.h>/' bbtrace.cpp
-    sed -i 's/getpid_portable()/getpid()/' bbtrace.cpp 2>/dev/null || true
-
     make PIN_ROOT="${PIN_ROOT}" TARGET=intel64 obj-intel64/bbtrace.so
     echo "bbtrace.so built successfully."
 else
@@ -81,9 +69,9 @@ fi
 # 2. Build SimPoint
 # ============================================================
 echo ""
-echo "[3/3] Building SimPoint..."
+echo "[2/3] Building SimPoint..."
 
-if ! [ -f "${SIMPOINT_BIN}" ]; then
+if ! [ -f "${SIMPOINT}" ]; then
     if ! [ -d "${SIMPOINT_SRC}" ]; then
         echo "SimPoint source not found at ${SIMPOINT_SRC}"
         echo "Downloading SimPoint 3.2..."
@@ -144,7 +132,7 @@ echo "============================================"
 echo "  All tools ready!"
 echo ""
 echo "  bbtrace.so:          ${BBV_TOOL}"
-echo "  simpoint:            ${SIMPOINT_BIN}"
+echo "  simpoint:            ${SIMPOINT}"
 echo "  champsim_tracer.so:  ${CHAMPSIM_TRACER}"
 echo ""
 echo "  Update scripts/config.sh if your paths differ."

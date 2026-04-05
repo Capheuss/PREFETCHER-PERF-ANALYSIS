@@ -18,7 +18,7 @@
 #   SIMPOINT_SRC — sourced from scripts/config.sh via --export=ALL
 #----------------------------------------------------
 
-#SBATCH -J DCPerf_Trace                         # Job name
+#SBATCH -J GEN_Trace                            # Job name
 #SBATCH -o job_files/trace_%x_%j.o              # stdout output file
 #SBATCH -e job_files/trace_%x_%j.e              # stderr error file
 #SBATCH -N 1                                    # Total # of nodes
