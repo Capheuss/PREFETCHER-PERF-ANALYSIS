@@ -25,7 +25,7 @@ OPENSSL_PREFIX="${FEEDSIM_THIRD_PARTY_SRC}/build-deps"
 
 # Shared build dir - cleaned after install (can be shared with taobench)
 REPO_ROOT="$(readlink -f "${BENCHPRESS_ROOT}/..")"
-BUILD_DIR="${REPO_ROOT}/benchmarks_data/shared/build"
+BUILD_DIR="${REPO_ROOT}/benchmarks_data/build"
 
 echo "BENCHPRESS_ROOT is ${BENCHPRESS_ROOT}"
 
