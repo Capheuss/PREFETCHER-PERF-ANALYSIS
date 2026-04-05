@@ -116,7 +116,7 @@ echo ""
 echo "[Step 3/3] Generating ChampSim traces..."
 echo "Started: $(date)"
 
-bash "scripts/run_${BENCHMARK}_trace.sh" \
+bash "scripts/run/run_${BENCHMARK}_trace.sh" \
     --mode trace \
     --interval "${INTERVAL}" \
     --trace-len "${TRACE_LEN}" \
