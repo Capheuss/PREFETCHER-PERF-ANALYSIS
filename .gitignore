@@ -15,3 +15,6 @@ DCPerf/packages/feedsim/install_feedsim_x86_64_ubuntu.sh.bak
 DCPerf/packages/tao_bench/install_tao_bench_x86_64.sh
 
 DCPerf/benchmark_installs.txt
+# Runtime benchmark data and build artifacts
+benchmarks_data/
+vectors/
