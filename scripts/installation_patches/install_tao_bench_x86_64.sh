@@ -25,7 +25,7 @@ FOLLY_BUILD_ROOT="${TAO_BENCH_ROOT}/build-folly"
 
 # Shared build dir - cleaned after install (shared with feedsim)
 REPO_ROOT="$(readlink -f "${BENCHPRESS_ROOT}/..")"
-BUILD_DIR="${REPO_ROOT}/benchmarks_data/shared/build"
+BUILD_DIR="${REPO_ROOT}/benchmarks_data/build"
 
 # Use FeedSim's local deps if available, otherwise build our own
 FEEDSIM_LOCAL="${BENCHPRESS_ROOT}/benchmarks/feedsim/third_party/local"
