@@ -7,6 +7,11 @@ job_files/
 *.e*
 *.o*
 
+benchmark_binaries/DCPerf/django/*
+benchmark_binaries/DCPerf/feedsim/*
+benchmark_binaries/DCPerf/taobench/*
+traces/*.xz
+
 # DCPerf patched install scripts - managed by scripts/setup_*.sh
 DCPerf/packages/feedsim/install_feedsim.sh
 DCPerf/packages/feedsim/install_feedsim_x86_64_ubuntu.sh
