@@ -30,7 +30,7 @@ REPO_ROOT="$(readlink -f "${BENCHPRESS_ROOT}/..")"
 DJANGO_DATA_DIR="${REPO_ROOT}/benchmarks_data/django"
 
 # Build artifacts dir (shared with other benchmarks - cleaned after install)
-BUILD_DIR="${REPO_ROOT}/benchmarks_data/shared/build"
+BUILD_DIR="${REPO_ROOT}/benchmarks_data/build"
 
 # Runtime subdirs
 LOCAL_PREFIX="${DJANGO_DATA_DIR}/local"       # memcached + libmemcached bins/libs

@@ -29,7 +29,7 @@ if ! [ -f "${DCPERF_ROOT}/benchpress_cli.py" ]; then
 fi
 
 # Ensure benchmarks_data dirs exist and are gitignored
-mkdir -p "${REPO_ROOT}/benchmarks_data/shared/build"
+mkdir -p "${REPO_ROOT}/benchmarks_data/build"
 if ! grep -q "benchmarks_data" "${REPO_ROOT}/.gitignore" 2>/dev/null; then
     echo -e "\n# Runtime benchmark data and build artifacts\nbenchmarks_data/" >> "${REPO_ROOT}/.gitignore"
     echo "Added benchmarks_data/ to .gitignore"

@@ -18,7 +18,7 @@ ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
 │       ├── taobench/         # TaoBench server + client + shared libs
 │       └── django/           # Django uWSGI + libicachebuster + siege + memcached
 ├── benchmarks_data/          # Runtime data and build artifacts (gitignored)
-│   ├── shared/build/         # Temporary build artifacts, cleaned after install
+│   ├── build/                # Temporary build artifacts, cleaned after each install
 │   └── django/               # Django runtime data (Cassandra, Java 8, memcached)
 ├── bbv_tracer/               # BBV PIN tool source for SimPoint BBV collection
 ├── job_files/                # Temporary SLURM job files (auto-generated, auto-deleted)
@@ -29,7 +29,7 @@ ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
 │   ├── generate_traces.sh    # Submits trace generation SLURM job
 │   ├── download_spectraces.sh # Submits SPEC trace download SLURM job
 │   ├── add_workloads.sh      # Generates cvp_subset.txt from trace directories
-│   ├── setup_benchmark/                # Benchmark build + binary copy scripts
+│   ├── setup/                # Benchmark build + binary copy scripts
 │   │   ├── setup_feedsim.sh
 │   │   ├── setup_taobench.sh
 │   │   └── setup_django.sh
@@ -59,6 +59,8 @@ ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
 - [ChampSim](https://github.com/Capheuss/ChampSim) — included as a submodule
 - [AutoChamp](https://github.com/Capheuss/autochamp) — included as a submodule under ChampSim
 - [DCPerf](https://github.com/facebookresearch/DCPerf) — included as a submodule
+- [MLPerf Training](https://github.com/mlcommons/training) — included as a submodule at `MLPerf/training`
+- [MLPerf Inference](https://github.com/mlcommons/inference) — included as a submodule at `MLPerf/inferencing`
 - Python 3
 - Intel PIN — for BBV collection and trace generation (user-provided)
 - SimPoint 3.2 — for phase analysis (built by `setup_tools.sh`)
@@ -165,7 +167,7 @@ Each setup script:
 3. Copies compiled binaries and shared libs to `benchmark_binaries/DCPerf/<benchmark>/`
 4. Cleans up temporary build artifacts
 
-**Build artifacts** are stored in `benchmarks_data/shared/build/` (shared across all three benchmarks to avoid re-downloading common packages) and deleted after each install completes.
+**Build artifacts** (source tarballs, intermediate object files) are downloaded and compiled in `benchmarks_data/build/` as a temporary working space during installation. Once a benchmark finishes building, its compiled outputs are copied to their final destinations and the build directory is cleaned up. Each setup script manages this independently.
 
 **Runtime data** that must persist (Cassandra, Java 8, memcached) is stored in `benchmarks_data/django/` for Django. FeedSim and TaoBench store their runtime libs inside the DCPerf submodule directory.
 
@@ -180,7 +182,7 @@ Start an interactive compute session on Stampede3 (120 minutes maximum):
 idev -m 120
 ```
 
-> **Note:** Django install takes ~60-90 minutes. If your session expires mid-install, simply start a new idev session and re-run the script — all steps check if already completed and skip accordingly.
+> **Note:** Django install takes ~60-90 minutes. If your session expires mid-install, start a new idev session and re-run the script — all steps check whether they have already been completed and skip accordingly.
 
 ### Installing FeedSim (~30-60 minutes)
 
@@ -229,9 +231,9 @@ The install scripts in `scripts/installation_patches/` apply all required change
 
 - Routes Rocky Linux 9 to the CentOS 9 installer (compatible distro)
 - Skips `dnf`/`apt` package installs — uses TACC modules or builds from source
-- Uses system Boost 1.86.0 module instead of compiling from source
+- Uses the system Boost 1.86.0 module instead of compiling from source
 - Fixes CMake 4.x compatibility (`cmake_minimum_required` version range syntax)
-- Patches third-party cmake files to find locally-built glog, gflags, double-conversion, OpenSSL
+- Patches third-party CMake files to find locally-built glog, gflags, double-conversion, OpenSSL
 - Fixes OpenSSL 3.x API compatibility in wangle's `SSLUtil.h`
 - Removes unused Boost components (`--with-mpi`, `--with-python`, `--with-graph_parallel`) that fail on Stampede3
 - Fixes zlib download URL (old `zlib.net` URL returns 404)
@@ -251,7 +253,7 @@ Before building or running any pipeline scripts, update the path variables in `s
 ```bash
 # 1. Open scripts/config.sh and update these two lines:
 #      PIN_ROOT="${PIN_ROOT:-/path/to/pin-3.30}"
-#      SIMPOINT="${SIMPOINT:-/path/to/SimPoint.3.2/bin/simpoint}"
+#      SIMPOINT_SRC="${SIMPOINT_SRC:-/path/to/SimPoint.3.2}"
 #    Stampede3 (cmr4983) paths are already noted as comments in config.sh.
 
 # 2. Source config.sh once per shell session before running any scripts:
@@ -289,34 +291,53 @@ SimPoint 3.2 was written for older GCC versions. `setup_tools.sh` automatically 
 
 ## Trace Generation Pipeline
 
-Once tools are built and `config.sh` has been sourced (see [Tool Locations and Configuration](#tool-locations-and-configuration)), the pipeline is three steps.
+Once tools are built and `config.sh` has been sourced (see [Tool Locations and Configuration](#tool-locations-and-configuration)), the full pipeline runs as a single SLURM job submission.
 
-### Step 1 — Collect BBVs with PIN
+### Running the Full Pipeline
 
-Use the benchmark-specific wrapper scripts — they handle starting the server under PIN and launching the load generator automatically. BBV output goes to `vectors/` (gitignored).
+Submit a trace generation job for a benchmark with:
 
+```bash
+source scripts/config.sh
+bash scripts/generate_traces.sh -b feedsim
+```
+
+This submits `scripts/slurms/generate_traces.slurm` to the SLURM scheduler, which executes all three steps automatically:
+
+1. **BBV collection** — runs the benchmark server under PIN with `bbtrace.so`, starts the load generator, collects basic block vectors to `vectors/<benchmark>.T.0.bb`
+2. **SimPoint analysis** — runs SimPoint on the `.bb` file to identify representative simulation points
+3. **ChampSim trace generation** — runs `champsim_tracer.so` once per simulation point, saving traces to `traces/dcperf/`
+
+Optional flags:
+```bash
+bash scripts/generate_traces.sh \
+    -b feedsim \
+    -q skx-dev \          # SLURM queue (default: skx, use skx-dev for testing)
+    -i 200000000 \        # BBV interval size (default: 200M)
+    -t 250000000 \        # instructions to trace per simpoint (default: 250M = 50M warmup + 200M sim)
+    -w 60 \               # server warmup seconds (default: 60)
+    -k 30                 # max SimPoint clusters (default: 30)
+```
+
+Monitor the job:
+```bash
+squeue -j <job_id>
+tail -f job_files/trace_DCPerf_Trace_<job_id>.o
+```
+
+### Running Steps Manually
+
+If you need to run individual steps outside of SLURM (e.g. on an idev node):
+
+**Step 1 — Collect BBVs:**
 ```bash
 bash scripts/run/run_feedsim_trace.sh --mode bbv
-# produces: vectors/feedsim.T.0.bb
-
 bash scripts/run/run_taobench_trace.sh --mode bbv
-# produces: vectors/taobench.T.0.bb
-
 bash scripts/run/run_django_trace.sh --mode bbv
-# produces: vectors/django.T.0.bb
 ```
 
-Override the default interval size (100M instructions) if needed:
+**Step 2 — Run SimPoint:**
 ```bash
-bash scripts/run/run_feedsim_trace.sh --mode bbv --interval 50000000
-```
-
-### Step 2 — Run SimPoint
-
-Run SimPoint on the `.bb` file to identify representative simulation points:
-
-```bash
-# Replace <benchmark> with feedsim, taobench, or django
 ${SIMPOINT} \
     -loadFVFile ${VECTORS_DIR}/<benchmark>.T.0.bb \
     -saveSimpoints ${VECTORS_DIR}/<benchmark>.T.0.simpoints \
@@ -324,26 +345,16 @@ ${SIMPOINT} \
     -maxK 30
 ```
 
-### Step 3 — Generate ChampSim Traces
-
-The wrapper scripts read the SimPoint output, compute skip/trace values for each simulation point, and run `champsim_tracer.so` automatically — once per simulation point. All traces land in `traces/dcperf/<benchmark>/`.
-
+**Step 3 — Generate traces:**
 ```bash
 bash scripts/run/run_feedsim_trace.sh --mode trace
 bash scripts/run/run_taobench_trace.sh --mode trace
 bash scripts/run/run_django_trace.sh --mode trace
 ```
 
-Optional flags:
-```bash
-bash scripts/run/run_feedsim_trace.sh \
-    --mode trace \
-    --interval 100000000 \   # must match interval used in Step 1
-    --trace-len 50000000 \   # instructions to trace per simulation point
-    --warmup 30               # seconds to wait before starting load
-```
+### Trace Naming and Committing
 
-Traces are named `<benchmark>_sp<N>_cluster<C>.champsim.xz`. Commit to the repo via Git LFS:
+Traces are saved to `traces/dcperf/` named `<benchmark>_sp<N>_cluster<C>.champsim.xz`. Commit via Git LFS:
 
 ```bash
 git add traces/dcperf/
@@ -374,6 +385,6 @@ results/
 - **`vectors/` is gitignored:** BBV output files from PIN can be very large for long-running server workloads. They are stored in `vectors/` which is gitignored. They are only needed as intermediate files to generate SimPoint output and can be deleted afterwards.
 - **`benchmarks_data/` is gitignored:** This directory contains runtime data and build artifacts. It is created automatically by the setup scripts and should not be committed.
 - **`bbv_tracer/` pre-compiled for x86_64:** The compiled `obj-intel64/bbtrace.so` is committed to the repo and targets Stampede3 SKX nodes (x86_64). If running on a different architecture, rebuild by running `bash scripts/setup_tools.sh`.
-- **`scripts/config.sh` must be sourced:** Always run `source scripts/config.sh` (with `PIN_ROOT` and `SIMPOINT_SRC` set) before executing any trace generation commands.
+- **`scripts/config.sh` must be sourced:** Always run `source scripts/config.sh` before executing any trace generation commands. Use `git update-index --skip-worktree scripts/config.sh` to prevent local path edits from being tracked by git.
 - **DCPerf submodule modifications:** The setup scripts modify install scripts inside the DCPerf submodule. These changes are intentionally ignored via `.gitmodules` (`ignore = dirty`) so they never appear as uncommitted changes in the main repo.
 - **Build artifacts on Stampede3:** Full DCPerf build artifacts are preserved at `/work2/11289/cmr4983/ls6/ECE382N-FINAL-Project-SP26-cmr4983-gwl459/DCPerf/benchmarks/` as a backup.
