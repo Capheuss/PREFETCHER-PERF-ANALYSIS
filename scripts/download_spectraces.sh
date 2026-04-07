@@ -27,7 +27,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Defaults
 # ============================================================
 OUTPUT_DIR="${REPO_ROOT:-${SCRIPT_DIR}/..}/traces"
-QUEUE="normal"
+QUEUE="skx"
 
 # ============================================================
 # Parse arguments

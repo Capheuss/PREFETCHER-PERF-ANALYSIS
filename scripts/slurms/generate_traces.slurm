@@ -19,11 +19,11 @@
 #----------------------------------------------------
 
 #SBATCH -J GEN_Trace                            # Job name
-#SBATCH -o job_files/trace_%x_%j.o              # stdout output file
-#SBATCH -e job_files/trace_%x_%j.e              # stderr error file
+#SBATCH -o job_files/gen_trace_%x_%j.o          # stdout output file
+#SBATCH -e job_files/gen_trace_%x_%j.e          # stderr error file
 #SBATCH -N 1                                    # Total # of nodes
 #SBATCH -n 1                                    # Total # of mpi tasks
-#SBATCH -t 6:00:00                              # Runtime:
+#SBATCH -t 8:00:00                              # Runtime:
                                                 #   feedsim:  ~3-4h
                                                 #   taobench: ~4-5h
                                                 #   django:   ~5-6h

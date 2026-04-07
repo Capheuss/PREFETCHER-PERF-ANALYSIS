@@ -84,12 +84,19 @@ git submodule update --init --recursive
 
 ### 2. Obtain ChampSim Traces
 
-Trace files are tracked via **Git LFS**. After cloning with LFS enabled, the `traces/` directory will be populated automatically.
+SPEC traces are **not stored in this repository** and must be downloaded separately. Two options:
 
+**Option A — Submit a SLURM batch job (recommended):**
 ```bash
-git lfs install
-git lfs pull
+bash scripts/download_spectraces.sh
 ```
+
+**Option B — Run directly in an `idev` session:**
+```bash
+source scripts/slurms/download_spectraces.slurm
+```
+
+DCPerf traces are generated locally using the trace generation pipeline described in the [Trace Generation Pipeline](#trace-generation-pipeline) section.
 
 ### 3. Configure AutoChamp
 
@@ -112,7 +119,7 @@ python3 ChampSim/autochamp/auto-champ.py -f ChampSim/autochamp/autochamp-config.
 
 ## DCPerf Benchmark Binaries
 
-Pre-compiled binaries for FeedSim, TaoBench, and Django are available in `benchmark_binaries/DCPerf/` and can be used directly for trace generation without recompiling. Each directory includes bundled shared libraries and wrapper scripts that handle `LD_LIBRARY_PATH` automatically.
+Pre-compiled binaries for FeedSim, TaoBench, and Django are available in `benchmark_binaries/DCPerf/` and can be used directly for trace generation without recompiling. Each directory includes bundled shared libraries and wrapper scripts that handle `LD_LIBRARY_PATH` automatically. The binaries are stored in the repository as `.tar.gz` archives — extract the relevant archive before use. These archives can also be used to regenerate SimPoint profiles and trace files if desired.
 
 ### Running FeedSim
 
@@ -352,15 +359,9 @@ bash scripts/run/run_taobench_trace.sh --mode trace
 bash scripts/run/run_django_trace.sh --mode trace
 ```
 
-### Trace Naming and Committing
+### Trace Naming
 
-Traces are saved to `traces/dcperf/` named `<benchmark>_sp<N>_cluster<C>.champsim.xz`. Commit via Git LFS:
-
-```bash
-git add traces/dcperf/
-git commit -m "Add DCPerf ChampSim traces"
-git push
-```
+Traces are saved to `traces/dcperf/` named `<benchmark>_sp<N>_cluster<C>.champsim.xz`. Trace files are gitignored and not committed to the repository.
 
 ---
 
@@ -379,7 +380,7 @@ results/
 
 ## Notes
 
-- **Traces via Git LFS:** All trace files in `traces/` use Git LFS. Run `git lfs pull` after cloning if traces appear as pointer files.
+- **Traces not stored in this repo:** Trace files are gitignored and not tracked. SPEC traces must be downloaded via `bash scripts/download_spectraces.sh` (batch) or `source scripts/slurms/download_spectraces.slurm` (idev). DCPerf traces are generated locally via the trace generation pipeline.
 - **Binaries compiled for x86_64:** All binaries in `benchmark_binaries/DCPerf/` target Stampede3 SKX nodes (x86_64, Rocky Linux 9, GCC 13.2.0) and will not run on ARM.
 - **Shared libraries bundled:** Use the provided wrapper scripts (`run_leafnode.sh`, `run_server.sh`, `run_uwsgi.sh`) or manually set `LD_LIBRARY_PATH` to the `lib/` subdirectory.
 - **`vectors/` is gitignored:** BBV output files from PIN can be very large for long-running server workloads. They are stored in `vectors/` which is gitignored. They are only needed as intermediate files to generate SimPoint output and can be deleted afterwards.
