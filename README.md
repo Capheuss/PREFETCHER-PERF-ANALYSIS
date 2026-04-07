@@ -100,19 +100,23 @@ DCPerf traces are generated locally using the trace generation pipeline describe
 
 ### 3. Configure AutoChamp
 
-Edit `ChampSim/autochamp/autochamp-config.cfg` with your TACC username and paths. See the [AutoChamp README](https://github.com/Capheuss/autochamp) for details.
+Edit `ChampSim/autochamp_config/autochamp-config.cfg` with your TACC username and paths. See the [AutoChamp README](https://github.com/Capheuss/autochamp) for details.
 
 ### 4. Build, Launch, and Collect
 
+AutoChamp resolves all config paths relative to the working directory, so these commands must be run from the `ChampSim/` directory:
+
 ```bash
+cd ChampSim
+
 # Build ChampSim binaries
-python3 ChampSim/autochamp/auto-champ.py -f ChampSim/autochamp/autochamp-config.cfg -b
+python3 autochamp/auto-champ.py -f autochamp_config/autochamp-config.cfg -b
 
 # Launch simulations
-python3 ChampSim/autochamp/auto-champ.py -f ChampSim/autochamp/autochamp-config.cfg -l
+python3 autochamp/auto-champ.py -f autochamp_config/autochamp-config.cfg -l
 
 # Collect results
-python3 ChampSim/autochamp/auto-champ.py -f ChampSim/autochamp/autochamp-config.cfg -c
+python3 autochamp/auto-champ.py -f autochamp_config/autochamp-config.cfg -c
 ```
 
 ---
