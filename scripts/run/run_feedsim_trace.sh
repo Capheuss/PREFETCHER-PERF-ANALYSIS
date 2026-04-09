@@ -19,8 +19,8 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/..")"
-source "${SCRIPT_DIR}/config.sh"
+REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/../..")"
+source "${SCRIPT_DIR}/../config.sh"
 
 # ============================================================
 # Configuration
@@ -142,7 +142,7 @@ elif [ "${MODE}" = "trace" ]; then
         --connections="${CLIENT_CONNECTIONS}" &
     CLIENT_PID=$!
 
-    bash "${SCRIPT_DIR}/generate_traces.sh" \
+    bash "${SCRIPT_DIR}/../generate_traces.sh" \
         -b feedsim \
         -c "${SERVER} --port=${PORT} --threads=${THREADS} --cpu_threads=${CPU_THREADS}" \
         -i "${INTERVAL}" \

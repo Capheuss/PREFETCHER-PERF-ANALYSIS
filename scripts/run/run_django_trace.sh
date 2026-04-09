@@ -22,8 +22,8 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/..")"
-source "${SCRIPT_DIR}/config.sh"
+REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/../..")"
+source "${SCRIPT_DIR}/../config.sh"
 
 # ============================================================
 # Configuration
@@ -207,7 +207,7 @@ elif [ "${MODE}" = "trace" ]; then
     wait "${UWSGI_PID}" 2>/dev/null || true
     UWSGI_PID=""
 
-    bash "${SCRIPT_DIR}/generate_traces.sh" \
+    bash "${SCRIPT_DIR}/../generate_traces.sh" \
         -b django \
         -c "${UWSGI} --ini ${DJANGO_BIN}/uwsgi.ini --workers $(nproc)" \
         -i "${INTERVAL}" \

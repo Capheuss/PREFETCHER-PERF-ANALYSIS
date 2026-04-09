@@ -19,8 +19,8 @@
 #----------------------------------------------------
 
 #SBATCH -J GEN_Trace                            # Job name
-#SBATCH -o job_files/gen_trace_%x_%j.o          # stdout output file
-#SBATCH -e job_files/gen_trace_%x_%j.e          # stderr error file
+#SBATCH -o job_files/gen_trace_${BENCHMARK}_%j.o          # stdout output file
+#SBATCH -e job_files/gen_trace_${BENCHMARK}_%j.e          # stderr error file
 #SBATCH -N 1                                    # Total # of nodes
 #SBATCH -n 1                                    # Total # of mpi tasks
 #SBATCH -t 8:00:00                              # Runtime:
@@ -34,9 +34,10 @@
 # ---------------------------------------------------
 # Environment setup
 # ---------------------------------------------------
-# Source config first to get REPO_ROOT and all tool paths
-# PIN_ROOT and SIMPOINT_SRC are passed in via --export=ALL from generate_traces.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../scripts/config.sh"
+# All tool paths (PIN_ROOT, SIMPOINT_SRC, REPO_ROOT, etc.) are passed in via
+# --export=ALL from generate_traces.sh. Re-source config.sh using SLURM_SUBMIT_DIR
+# (the repo root) in case any variables are missing from the environment.
+source "${SLURM_SUBMIT_DIR}/scripts/config.sh"
 
 cd "${REPO_ROOT}"
 mkdir -p job_files vectors

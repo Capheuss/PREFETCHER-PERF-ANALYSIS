@@ -19,8 +19,8 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/..")"
-source "${SCRIPT_DIR}/config.sh"
+REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/../..")"
+source "${SCRIPT_DIR}/../config.sh"
 
 # ============================================================
 # Configuration
@@ -166,7 +166,7 @@ elif [ "${MODE}" = "trace" ]; then
     CLIENT_PID=$!
     sleep "${WARMUP_SECONDS}"
 
-    bash "${SCRIPT_DIR}/generate_traces.sh" \
+    bash "${SCRIPT_DIR}/../generate_traces.sh" \
         -b taobench \
         -c "${SERVER_CMD}" \
         -i "${INTERVAL}" \

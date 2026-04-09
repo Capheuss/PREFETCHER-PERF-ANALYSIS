@@ -25,7 +25,7 @@
 # ---------------------------------------------------
 # Environment setup
 # ---------------------------------------------------
-source "$(dirname "${BASH_SOURCE[0]}")/../config.sh"
+source "${SLURM_SUBMIT_DIR}/scripts/config.sh"
 cd "${REPO_ROOT}"
 mkdir -p job_files
 

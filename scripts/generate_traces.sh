@@ -102,7 +102,7 @@ fi
 # ============================================================
 # Validate slurm script exists
 # ============================================================
-SLURM_SCRIPT="${SCRIPT_DIR}/generate_traces.slurm"
+SLURM_SCRIPT="${SCRIPT_DIR}/slurms/generate_traces.slurm"
 if ! [ -f "${SLURM_SCRIPT}" ]; then
     echo "ERROR: SLURM script not found at ${SLURM_SCRIPT}"
     exit 1
@@ -125,7 +125,7 @@ echo "============================================"
 JOB_ID=$(sbatch \
     --partition="${QUEUE}" \
     --export=ALL,BENCHMARK="${BENCHMARK}",INTERVAL="${INTERVAL}",TRACE_LEN="${TRACE_LEN}",WARMUP="${WARMUP}",MAXK="${MAXK}" \
-    "${SLURM_SCRIPT}" | awk '{print $NF}')
+    "${SLURM_SCRIPT}" | grep "Submitted batch job" | awk '{print $NF}')
 
 echo ""
 echo "Job submitted successfully!"
