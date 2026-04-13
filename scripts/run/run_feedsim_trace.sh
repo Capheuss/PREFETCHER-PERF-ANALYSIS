@@ -19,16 +19,16 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/../..")"
 source "${SCRIPT_DIR}/../config.sh"
 
 # ============================================================
 # Configuration
 # ============================================================
 MODE="bbv"                  # bbv or trace
-INTERVAL=200000000          # BBV interval size
-TRACE_LEN=250000000          # ChampSim trace length per simpoint
+INTERVAL=100000000          # BBV interval size
+TRACE_LEN=50000000          # ChampSim trace length per simpoint
 WARMUP_SECONDS=30           # seconds to warm up before tracing
+BBV_DURATION=600            # seconds to collect BBVs before stopping (batch mode)
 PORT=11222
 THREADS=48
 CPU_THREADS=32
@@ -47,6 +47,7 @@ while [[ $# -gt 0 ]]; do
         --trace-len) TRACE_LEN="$2"; shift 2 ;;
         --warmup) WARMUP_SECONDS="$2"; shift 2 ;;
         --port) PORT="$2"; shift 2 ;;
+        --bbv-duration) BBV_DURATION="$2"; shift 2 ;;
         *) echo "Unknown option: $1"; exit 1 ;;
     esac
 done
@@ -72,7 +73,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-mkdir -p "${VECTORS_DIR}"
+mkdir -p "${VECTORS_DIR}/BBVs/feedsim"
 mkdir -p "${DCPERF_TRACES_DIR}/feedsim"
 
 echo "============================================"
@@ -88,7 +89,7 @@ if [ "${MODE}" = "bbv" ]; then
     # ============================================================
     echo "[1/3] Starting LeafNodeRank under PIN (bbtrace)..."
     ${PIN} -t ${BBV_TOOL} \
-        -o "${VECTORS_DIR}/feedsim" \
+        -o "${VECTORS_DIR}/BBVs/feedsim/feedsim" \
         -interval "${INTERVAL}" \
         -- "${SERVER}" \
             --port="${PORT}" \
@@ -101,33 +102,35 @@ if [ "${MODE}" = "bbv" ]; then
 
     echo "[3/3] Starting DriverNodeRank client to generate load..."
     "${CLIENT}" \
-        --server "0.0.0.0:${PORT}" \
+        --server "127.0.0.1:${PORT}" \
         --threads="${CLIENT_THREADS}" \
         --connections="${CLIENT_CONNECTIONS}" &
     CLIENT_PID=$!
 
-    echo "BBV collection running. Waiting for server to finish..."
-    echo "(Stop with Ctrl+C when sufficient BBV data has been collected)"
-    wait "${SERVER_PID}" || true
+    echo "BBV collection running for ${BBV_DURATION}s under load..."
+    sleep "${BBV_DURATION}"
+    echo "BBV collection duration reached — stopping server..."
+    kill "${SERVER_PID}" 2>/dev/null || true
+    wait "${SERVER_PID}" 2>/dev/null || true
     SERVER_PID=""
 
     echo ""
     echo "BBV collection complete."
-    echo "Output: ${VECTORS_DIR}/feedsim.T.0.bb"
+    echo "Output: ${VECTORS_DIR}/BBVs/feedsim/feedsim.T.0.bb"
     echo ""
     echo "Next step — run SimPoint:"
     echo "  \${SIMPOINT} \\"
-    echo "      -loadFVFile ${VECTORS_DIR}/feedsim.T.0.bb \\"
-    echo "      -saveSimpoints ${VECTORS_DIR}/feedsim.T.0.simpoints \\"
-    echo "      -saveSimpointWeights ${VECTORS_DIR}/feedsim.T.0.weights \\"
+    echo "      -loadFVFile ${VECTORS_DIR}/BBVs/feedsim/feedsim.T.0.bb \\"
+    echo "      -saveSimpoints ${VECTORS_DIR}/simpoints/feedsim/feedsim.T.0.simpoints \\"
+    echo "      -saveSimpointWeights ${VECTORS_DIR}/weights/feedsim/feedsim.T.0.weights \\"
     echo "      -maxK 30"
 
 elif [ "${MODE}" = "trace" ]; then
     # ============================================================
     # ChampSim Trace Generation
     # ============================================================
-    if ! [ -f "${VECTORS_DIR}/feedsim.T.0.simpoints" ]; then
-        echo "ERROR: SimPoints file not found: ${VECTORS_DIR}/feedsim.T.0.simpoints"
+    if ! [ -f "${VECTORS_DIR}/simpoints/feedsim/feedsim.T.0.simpoints" ]; then
+        echo "ERROR: SimPoints file not found: ${VECTORS_DIR}/simpoints/feedsim/feedsim.T.0.simpoints"
         echo "Run SimPoint first, or run with --mode bbv first."
         exit 1
     fi
@@ -137,12 +140,12 @@ elif [ "${MODE}" = "trace" ]; then
 
     # Start client in background for load generation during tracing
     "${CLIENT}" \
-        --server "0.0.0.0:${PORT}" \
+        --server "127.0.0.1:${PORT}" \
         --threads="${CLIENT_THREADS}" \
         --connections="${CLIENT_CONNECTIONS}" &
     CLIENT_PID=$!
 
-    bash "${SCRIPT_DIR}/../generate_traces.sh" \
+    bash "${SCRIPT_DIR}/run_champsim_traces.sh" \
         -b feedsim \
         -c "${SERVER} --port=${PORT} --threads=${THREADS} --cpu_threads=${CPU_THREADS}" \
         -i "${INTERVAL}" \

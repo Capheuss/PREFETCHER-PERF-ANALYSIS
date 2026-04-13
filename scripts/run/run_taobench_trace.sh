@@ -113,7 +113,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
-mkdir -p "${VECTORS_DIR}"
+set TAOBENCH_VECTORS_DIR="${VECTORS_DIR}/BBVs/taobench"
+mkdir -p "${TAOBENCH_VECTORS_DIR}"
+
+set TAOBENCH_SIMPOINT_DIR="${VECTORS_DIR}/simpoints/taobench"
+mkdir -p "${TAOBENCH_SIMPOINT_DIR}"
+
+set TAOBENCH_WEIGHTS_DIR="${VECTORS_DIR}/weights/taobench"
+mkdir -p "${TAOBENCH_WEIGHTS_DIR}"
+
 mkdir -p "${DCPERF_TRACES_DIR}/taobench"
 
 echo "============================================"
@@ -126,7 +134,7 @@ echo "============================================"
 if [ "${MODE}" = "bbv" ]; then
     echo "[1/3] Starting tao_bench_server under PIN (bbtrace)..."
     ${PIN} -t ${BBV_TOOL} \
-        -o "${VECTORS_DIR}/taobench" \
+        -o "${TAOBENCH_VECTORS_DIR}/taobench" \
         -interval "${INTERVAL}" \
         -- ${SERVER_CMD} &
     SERVER_PID=$!
@@ -145,17 +153,17 @@ if [ "${MODE}" = "bbv" ]; then
 
     echo ""
     echo "BBV collection complete."
-    echo "Output: ${VECTORS_DIR}/taobench.T.0.bb"
+    echo "Output: ${TAOBENCH_VECTORS_DIR}/taobench.T.0.bb"
     echo ""
     echo "Next step — run SimPoint:"
     echo "  \${SIMPOINT} \\"
-    echo "      -loadFVFile ${VECTORS_DIR}/taobench.T.0.bb \\"
-    echo "      -saveSimpoints ${VECTORS_DIR}/taobench.T.0.simpoints \\"
-    echo "      -saveSimpointWeights ${VECTORS_DIR}/taobench.T.0.weights \\"
+    echo "      -loadFVFile ${TAOBENCH_VECTORS_DIR}/taobench.T.0.bb \\"
+    echo "      -saveSimpoints ${TAOBENCH_SIMPOINT_DIR}/taobench.T.0.simpoints \\"
+    echo "      -saveSimpointWeights ${TAOBENCH_WEIGHTS_DIR}/taobench.T.0.weights \\"
     echo "      -maxK 30"
 
 elif [ "${MODE}" = "trace" ]; then
-    if ! [ -f "${VECTORS_DIR}/taobench.T.0.simpoints" ]; then
+    if ! [ -f "${TAOBENCH_SIMPOINT_DIR}/taobench.T.0.simpoints" ]; then
         echo "ERROR: SimPoints file not found: ${VECTORS_DIR}/taobench.T.0.simpoints"
         echo "Run SimPoint first, or run with --mode bbv first."
         exit 1

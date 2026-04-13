@@ -18,26 +18,21 @@
 #   SIMPOINT_SRC — sourced from scripts/config.sh via --export=ALL
 #----------------------------------------------------
 
-#SBATCH -J GEN_Trace                            # Job name
-#SBATCH -o job_files/gen_trace_${BENCHMARK}_%j.o          # stdout output file
-#SBATCH -e job_files/gen_trace_${BENCHMARK}_%j.e          # stderr error file
 #SBATCH -N 1                                    # Total # of nodes
 #SBATCH -n 1                                    # Total # of mpi tasks
-#SBATCH -t 8:00:00                              # Runtime:
+#SBATCH -t 6:00:00                              # Runtime:
                                                 #   feedsim:  ~3-4h
                                                 #   taobench: ~4-5h
                                                 #   django:   ~5-6h
 #SBATCH --mail-type=all                         # Email at begin, end, and fail
-#SBATCH --mail-user=${EMAIL}                    # Set via config.sh + --export=ALL
 #SBATCH -A CCR26004                             # Allocation name
 
 # ---------------------------------------------------
 # Environment setup
 # ---------------------------------------------------
-# All tool paths (PIN_ROOT, SIMPOINT_SRC, REPO_ROOT, etc.) are passed in via
-# --export=ALL from generate_traces.sh. Re-source config.sh using SLURM_SUBMIT_DIR
-# (the repo root) in case any variables are missing from the environment.
-source "${SLURM_SUBMIT_DIR}/scripts/config.sh"
+# Source config first to get REPO_ROOT and all tool paths
+# PIN_ROOT and SIMPOINT_SRC are passed in via --export=ALL from generate_traces.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../scripts/config.sh"
 
 cd "${REPO_ROOT}"
 mkdir -p job_files vectors
@@ -50,6 +45,7 @@ INTERVAL="${INTERVAL:-200000000}"
 TRACE_LEN="${TRACE_LEN:-250000000}"
 WARMUP="${WARMUP:-60}"
 MAXK="${MAXK:-30}"
+BBV_DURATION="${BBV_DURATION:-600}"  # seconds to collect BBVs (default 10 min)
 
 # ---------------------------------------------------
 # Validate
@@ -82,8 +78,8 @@ bash "scripts/run/run_${BENCHMARK}_trace.sh" \
     --interval "${INTERVAL}" \
     --warmup "${WARMUP}"
 
-if ! [ -f "${VECTORS_DIR}/${BENCHMARK}.T.0.bb" ]; then
-    echo "ERROR: BBV file not generated: ${VECTORS_DIR}/${BENCHMARK}.T.0.bb"
+if ! [ -f "${VECTORS_DIR}/BBVs/${BENCHMARK}/${BENCHMARK}.T.0.bb" ]; then
+    echo "ERROR: BBV file not generated: ${VECTORS_DIR}/${BENCHMARK}/${BENCHMARK}.T.0.bb"
     exit 1
 fi
 echo "BBV collection complete: $(date)"
@@ -96,19 +92,19 @@ echo "[Step 2/3] Running SimPoint phase analysis..."
 echo "Started: $(date)"
 
 ${SIMPOINT} \
-    -loadFVFile "${VECTORS_DIR}/${BENCHMARK}.T.0.bb" \
-    -saveSimpoints "${VECTORS_DIR}/${BENCHMARK}.T.0.simpoints" \
-    -saveSimpointWeights "${VECTORS_DIR}/${BENCHMARK}.T.0.weights" \
+    -loadFVFile "${VECTORS_DIR}/BBVs/${BENCHMARK}/${BENCHMARK}.T.0.bb" \
+    -saveSimpoints "${VECTORS_DIR}/simpoints/${BENCHMARK}/${BENCHMARK}.T.0.simpoints" \
+    -saveSimpointWeights "${VECTORS_DIR}/weights/${BENCHMARK}/${BENCHMARK}.T.0.weights" \
     -maxK "${MAXK}"
 
-if ! [ -f "${VECTORS_DIR}/${BENCHMARK}.T.0.simpoints" ]; then
+if ! [ -f "${VECTORS_DIR}/simpoints/${BENCHMARK}/${BENCHMARK}.T.0.simpoints" ]; then
     echo "ERROR: SimPoint output not generated."
     exit 1
 fi
 
 echo "SimPoint complete: $(date)"
 echo "Simulation points identified:"
-cat "${VECTORS_DIR}/${BENCHMARK}.T.0.simpoints"
+cat "${VECTORS_DIR}/simpoints/${BENCHMARK}/${BENCHMARK}.T.0.simpoints"
 
 # ---------------------------------------------------
 # Step 3: Generate ChampSim traces
@@ -117,7 +113,7 @@ echo ""
 echo "[Step 3/3] Generating ChampSim traces..."
 echo "Started: $(date)"
 
-bash "scripts/run/run_${BENCHMARK}_trace.sh" \
+bash "scripts/run_${BENCHMARK}_trace.sh" \
     --mode trace \
     --interval "${INTERVAL}" \
     --trace-len "${TRACE_LEN}" \
@@ -127,8 +123,8 @@ echo ""
 echo "============================================"
 echo "  Trace generation complete!"
 echo "  Finished:  $(date)"
-echo "  Traces:    ${TRACES_DIR}/${BENCHMARK}/"
-ls -lh "${TRACES_DIR}/${BENCHMARK}/"
+echo "  Traces:    ${DCPERF_TRACES_DIR}/${BENCHMARK}/"
+ls -lh "${DCPERF_TRACES_DIR}/${BENCHMARK}/"
 echo "============================================"
 
 # ---------------------------------------------------

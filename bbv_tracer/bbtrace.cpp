@@ -55,7 +55,7 @@ END_LEGAL */
  using namespace std;
  using namespace INSTLIB;
  
- #define MAX_THREADS 8
+ #define MAX_THREADS 256
  #define MAX_IMAGES 250
  
  /* ===================================================================== */

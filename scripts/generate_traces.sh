@@ -15,6 +15,7 @@
 #   -t TRACE_LEN    instructions to trace per simpoint (default: 250000000)
 #   -w WARMUP       seconds to wait for server warmup (default: 60)
 #   -k MAXK         max number of SimPoint clusters (default: 30)
+#   -d BBV_DURATION seconds to collect BBVs in batch mode (default: 300)
 #
 # Example:
 #   bash scripts/generate_traces.sh -b feedsim
@@ -27,8 +28,7 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/..")"
-
+source "${SCRIPT_DIR}/config.sh"
 # ============================================================
 # Defaults
 # ============================================================
@@ -38,6 +38,7 @@ INTERVAL=200000000
 TRACE_LEN=250000000
 WARMUP=60
 MAXK=30
+BBV_DURATION=600
 
 # ============================================================
 # Parse arguments
@@ -53,11 +54,12 @@ usage() {
     echo "  -i INTERVAL     BBV interval size (default: 200000000)"
     echo "  -t TRACE_LEN    instructions to trace per simpoint (default: 250000000)"
     echo "  -w WARMUP       server warmup seconds (default: 60)"
-    echo "  -k MAXK         max SimPoint clusters (default: 30)"
+    echo "  -k MAXK         max SimPoint clusters (default: 30)
+  -d BBV_DURATION seconds to run BBV collection (default: 300)"
     exit 1
 }
 
-while getopts "b:q:i:t:w:k:h" opt; do
+while getopts "b:q:i:t:w:k:d:h" opt; do
     case $opt in
         b) BENCHMARK="${OPTARG}" ;;
         q) QUEUE="${OPTARG}" ;;
@@ -65,6 +67,7 @@ while getopts "b:q:i:t:w:k:h" opt; do
         t) TRACE_LEN="${OPTARG}" ;;
         w) WARMUP="${OPTARG}" ;;
         k) MAXK="${OPTARG}" ;;
+        d) BBV_DURATION="${OPTARG}" ;;
         h) usage ;;
         *) usage ;;
     esac
@@ -124,15 +127,19 @@ echo "============================================"
 
 JOB_ID=$(sbatch \
     --partition="${QUEUE}" \
-    --export=ALL,BENCHMARK="${BENCHMARK}",INTERVAL="${INTERVAL}",TRACE_LEN="${TRACE_LEN}",WARMUP="${WARMUP}",MAXK="${MAXK}" \
+    --export=ALL,BENCHMARK="${BENCHMARK}",INTERVAL="${INTERVAL}",TRACE_LEN="${TRACE_LEN}",WARMUP="${WARMUP}",MAXK="${MAXK}",BBV_DURATION="${BBV_DURATION}" \
+    --job-name="GEN_TRACE_${BENCHMARK}" \
+    --error="job_files/trace_${BENCHMARK}_%j.e" \
+    --output="job_files/trace_${BENCHMARK}_%j.o" \
+    --mail-user="${EMAIL}" \
     "${SLURM_SCRIPT}" | grep "Submitted batch job" | awk '{print $NF}')
 
 echo ""
 echo "Job submitted successfully!"
 echo "  Job ID:  ${JOB_ID}"
-echo "  Logs:    job_files/trace_${BENCHMARK}_Trace_${JOB_ID}.o"
-echo "           job_files/trace_${BENCHMARK}_Trace_${JOB_ID}.e"
+echo "  Logs:    job_files/trace_${BENCHMARK}_${JOB_ID}.o"
+echo "           job_files/trace_${BENCHMARK}_${JOB_ID}.e"
 echo ""
 echo "Monitor with:"
 echo "  squeue -j ${JOB_ID}"
-echo "  tail -f job_files/trace_${BENCHMARK}_Trace_${JOB_ID}.o"
+echo "  tail -f job_files/trace_${BENCHMARK}_${JOB_ID}.o"

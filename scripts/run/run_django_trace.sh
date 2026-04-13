@@ -91,7 +91,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
-mkdir -p "${VECTORS_DIR}"
+set DJANGO_VECTORS_DIR="${VECTORS_DIR}/BBVs/django"
+mkdir -p "${TAOBENCH_VECTORS_DIR}"
+
+set DJANGO_SIMPOINT_DIR="${VECTORS_DIR}/simpoints/django"
+mkdir -p "${TAOBENCH_SIMPOINT_DIR}"
+
+set DJANGO_WEIGHTS_DIR="${VECTORS_DIR}/weights/django"
+mkdir -p "${TAOBENCH_WEIGHTS_DIR}"
+
 mkdir -p "${DCPERF_TRACES_DIR}/django"
 
 echo "============================================"
@@ -148,14 +156,14 @@ cd "${REPO_ROOT}"
 echo "[4/5] Starting uWSGI under PIN..."
 if [ "${MODE}" = "bbv" ]; then
     ${PIN} -t ${BBV_TOOL} \
-        -o "${VECTORS_DIR}/django" \
+        -o "${DJANGO_VECTORS_DIR}/django" \
         -interval "${INTERVAL}" \
         -- "${UWSGI}" \
             --ini "${DJANGO_BIN}/uwsgi.ini" \
             --workers "$(nproc)" &
     UWSGI_PID=$!
 elif [ "${MODE}" = "trace" ]; then
-    if ! [ -f "${VECTORS_DIR}/django.T.0.simpoints" ]; then
+    if ! [ -f "${DJANGO_VECTORS_DIR}/django.T.0.simpoints" ]; then
         echo "ERROR: SimPoints file not found: ${VECTORS_DIR}/django.T.0.simpoints"
         echo "Run with --mode bbv first, then run SimPoint."
         exit 1
@@ -192,13 +200,13 @@ if [ "${MODE}" = "bbv" ]; then
 
     echo ""
     echo "BBV collection complete."
-    echo "Output: ${VECTORS_DIR}/django.T.0.bb"
+    echo "Output: ${DJANGO_VECTORS_DIR}/django.T.0.bb"
     echo ""
     echo "Next step — run SimPoint:"
     echo "  \${SIMPOINT} \\"
-    echo "      -loadFVFile ${VECTORS_DIR}/django.T.0.bb \\"
-    echo "      -saveSimpoints ${VECTORS_DIR}/django.T.0.simpoints \\"
-    echo "      -saveSimpointWeights ${VECTORS_DIR}/django.T.0.weights \\"
+    echo "      -loadFVFile ${DJANGO_VECTORS_DIR}/django.T.0.bb \\"
+    echo "      -saveSimpoints ${DJANGO_SIMPOINT_DIR}/django.T.0.simpoints \\"
+    echo "      -saveSimpointWeights ${DJANGO_WEIGHTS_DIR}/django.T.0.weights \\"
     echo "      -maxK 30"
 
 elif [ "${MODE}" = "trace" ]; then
