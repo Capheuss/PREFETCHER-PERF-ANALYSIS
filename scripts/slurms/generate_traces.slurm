@@ -41,6 +41,30 @@ mkdir -p job_files vectors
 # Load modules
 module load gcc/13.2.0 cmake/4.1.1
 
+# Rebuild PIN tools if source is newer than binary
+echo "Checking PIN tools..."
+BBV_SRC="${REPO_ROOT}/bbv_tracer/bbtrace.cpp"
+BBV_BIN="${REPO_ROOT}/bbv_tracer/obj-intel64/bbtrace.so"
+if [ ! -f "${BBV_BIN}" ] || [ "${BBV_SRC}" -nt "${BBV_BIN}" ]; then
+    echo "Rebuilding bbtrace.so..."
+    cd "${REPO_ROOT}/bbv_tracer"
+    make PIN_ROOT="${PIN_ROOT}" TARGET=intel64 obj-intel64/bbtrace.so
+    cd "${REPO_ROOT}"
+else
+    echo "bbtrace.so is up to date."
+fi
+
+TRACER_SRC="${REPO_ROOT}/ChampSim/tracer/pin/champsim_tracer.cpp"
+TRACER_BIN="${REPO_ROOT}/ChampSim/tracer/pin/obj-intel64/champsim_tracer.so"
+if [ ! -f "${TRACER_BIN}" ] || [ "${TRACER_SRC}" -nt "${TRACER_BIN}" ]; then
+    echo "Rebuilding champsim_tracer.so..."
+    cd "${REPO_ROOT}/ChampSim/tracer/pin"
+    make PIN_ROOT="${PIN_ROOT}"
+    cd "${REPO_ROOT}"
+else
+    echo "champsim_tracer.so is up to date."
+fi
+
 # Apply exported overrides (passed from generate_traces.sh)
 INTERVAL="${INTERVAL:-200000000}"
 TRACE_LEN="${TRACE_LEN:-250000000}"

@@ -247,29 +247,10 @@ elif [ "${MODE}" = "trace" ]; then
     echo "Waiting ${UWSGI_WARMUP}s for steady state, then tracing all simpoints..."
     sleep "${UWSGI_WARMUP}"
 
-    echo "Tracing in progress — waiting for PIN to detach..."
-    # Poll until PIN detaches. We detect detach by checking whether the
-    # pintool is still loaded in the server's memory map. During inter-simpoint
-    # gaps the tracer is counting but not writing — file size checks would give
-    # false positives, so we check /proc instead.
-    while true; do
-        sleep 5
-        # Server exited on its own
-        if ! kill -0 "${UWSGI_PID}" 2>/dev/null; then
-            echo "Server exited — tracing complete."
-            SERVER_PID=""
-            break
-        fi
-        # Check if champsim_tracer.so is still mapped in the server process.
-        # Once PIN_Detach() completes the .so disappears from /proc/<pid>/maps.
-        if ! grep -q "champsim_tracer" /proc/${UWSGI_PID}/maps 2>/dev/null; then
-            echo "PIN has detached from server. Stopping server."
-            kill "${UWSGI_PID}" 2>/dev/null || true
-            wait "${UWSGI_PID}" 2>/dev/null || true
-            SERVER_PID=""
-            break
-        fi
-    done
+    echo "Tracing in progress — waiting for PIN to finish and exit..."
+    
+    wait "${UWSGI_PID}" || true
+    UWSGI_PID=""
 
     echo ""
     echo "All simpoints traced. Compressing trace files..."

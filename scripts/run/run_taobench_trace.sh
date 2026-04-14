@@ -253,29 +253,10 @@ elif [ "${MODE}" = "trace" ]; then
     echo "[4/4] Waiting ${WARMUP_SECONDS}s for steady state, then tracing all simpoints..."
     sleep "${WARMUP_SECONDS}"
 
-    echo "Tracing in progress — waiting for PIN to detach..."
-    # Poll until PIN detaches. We detect detach by checking whether the
-    # pintool is still loaded in the server's memory map. During inter-simpoint
-    # gaps the tracer is counting but not writing — file size checks would give
-    # false positives, so we check /proc instead.
-    while true; do
-        sleep 5
-        # Server exited on its own
-        if ! kill -0 "${SERVER_PID}" 2>/dev/null; then
-            echo "Server exited — tracing complete."
-            SERVER_PID=""
-            break
-        fi
-        # Check if champsim_tracer.so is still mapped in the server process.
-        # Once PIN_Detach() completes the .so disappears from /proc/<pid>/maps.
-        if ! grep -q "champsim_tracer" /proc/${SERVER_PID}/maps 2>/dev/null; then
-            echo "PIN has detached from server. Stopping server."
-            kill "${SERVER_PID}" 2>/dev/null || true
-            wait "${SERVER_PID}" 2>/dev/null || true
-            SERVER_PID=""
-            break
-        fi
-    done
+    echo "Tracing in progress — waiting for PIN to finish and exit..."
+ 
+    wait "${SERVER_PID}" || true
+    SERVER_PID=""
 
     echo ""
     echo "All simpoints traced. Compressing trace files..."
