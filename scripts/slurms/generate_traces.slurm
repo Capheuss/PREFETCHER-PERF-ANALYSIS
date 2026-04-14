@@ -32,7 +32,8 @@
 # ---------------------------------------------------
 # Source config first to get REPO_ROOT and all tool paths
 # PIN_ROOT and SIMPOINT_SRC are passed in via --export=ALL from generate_traces.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../scripts/config.sh"
+# SLURM_SUBMIT_DIR is the directory from which sbatch was called (the repo root)
+source "${SLURM_SUBMIT_DIR}/scripts/config.sh"
 
 cd "${REPO_ROOT}"
 mkdir -p job_files vectors
@@ -43,8 +44,8 @@ module load gcc/13.2.0 cmake/4.1.1
 # Apply exported overrides (passed from generate_traces.sh)
 INTERVAL="${INTERVAL:-200000000}"
 TRACE_LEN="${TRACE_LEN:-250000000}"
-WARMUP="${WARMUP:-60}"
-MAXK="${MAXK:-30}"
+WARMUP="${WARMUP:-120}"
+MAXK="${MAXK:-5}"
 BBV_DURATION="${BBV_DURATION:-600}"  # seconds to collect BBVs (default 10 min)
 
 # ---------------------------------------------------
@@ -73,13 +74,21 @@ echo ""
 echo "[Step 1/3] Collecting BBVs with PIN..."
 echo "Started: $(date)"
 
+# Remove stale files from previous runs to prevent old data being used
+mkdir -p "${VECTORS_DIR}/BBVs"
+rm -f "${VECTORS_DIR}/BBVs/${BENCHMARK}.T.0.bb"
+rm -f "${VECTORS_DIR}/simpoints/${BENCHMARK}.T.0.simpoints"
+rm -f "${VECTORS_DIR}/weights/${BENCHMARK}.T.0.weights"
+echo "Cleared stale BBV/simpoint files."
+
 bash "scripts/run/run_${BENCHMARK}_trace.sh" \
     --mode bbv \
     --interval "${INTERVAL}" \
-    --warmup "${WARMUP}"
+    --warmup "${WARMUP}" \
+    --bbv-duration "${BBV_DURATION}"
 
-if ! [ -f "${VECTORS_DIR}/BBVs/${BENCHMARK}/${BENCHMARK}.T.0.bb" ]; then
-    echo "ERROR: BBV file not generated: ${VECTORS_DIR}/${BENCHMARK}/${BENCHMARK}.T.0.bb"
+if ! [ -f "${VECTORS_DIR}/BBVs/${BENCHMARK}.T.0.bb" ]; then
+    echo "ERROR: BBV file not generated: ${VECTORS_DIR}/BBVs/${BENCHMARK}.T.0.bb"
     exit 1
 fi
 echo "BBV collection complete: $(date)"
@@ -91,20 +100,23 @@ echo ""
 echo "[Step 2/3] Running SimPoint phase analysis..."
 echo "Started: $(date)"
 
+mkdir -p "${VECTORS_DIR}/simpoints"
+mkdir -p "${VECTORS_DIR}/weights"
+
 ${SIMPOINT} \
-    -loadFVFile "${VECTORS_DIR}/BBVs/${BENCHMARK}/${BENCHMARK}.T.0.bb" \
-    -saveSimpoints "${VECTORS_DIR}/simpoints/${BENCHMARK}/${BENCHMARK}.T.0.simpoints" \
-    -saveSimpointWeights "${VECTORS_DIR}/weights/${BENCHMARK}/${BENCHMARK}.T.0.weights" \
+    -loadFVFile "${VECTORS_DIR}/BBVs/${BENCHMARK}.T.0.bb" \
+    -saveSimpoints "${VECTORS_DIR}/simpoints/${BENCHMARK}.T.0.simpoints" \
+    -saveSimpointWeights "${VECTORS_DIR}/weights/${BENCHMARK}.T.0.weights" \
     -maxK "${MAXK}"
 
-if ! [ -f "${VECTORS_DIR}/simpoints/${BENCHMARK}/${BENCHMARK}.T.0.simpoints" ]; then
+if ! [ -f "${VECTORS_DIR}/simpoints/${BENCHMARK}.T.0.simpoints" ]; then
     echo "ERROR: SimPoint output not generated."
     exit 1
 fi
 
 echo "SimPoint complete: $(date)"
 echo "Simulation points identified:"
-cat "${VECTORS_DIR}/simpoints/${BENCHMARK}/${BENCHMARK}.T.0.simpoints"
+cat "${VECTORS_DIR}/simpoints/${BENCHMARK}.T.0.simpoints"
 
 # ---------------------------------------------------
 # Step 3: Generate ChampSim traces
@@ -113,7 +125,7 @@ echo ""
 echo "[Step 3/3] Generating ChampSim traces..."
 echo "Started: $(date)"
 
-bash "scripts/run_${BENCHMARK}_trace.sh" \
+bash "scripts/run/run_${BENCHMARK}_trace.sh" \
     --mode trace \
     --interval "${INTERVAL}" \
     --trace-len "${TRACE_LEN}" \

@@ -33,12 +33,12 @@ source "${SCRIPT_DIR}/config.sh"
 # Defaults
 # ============================================================
 BENCHMARK=""
-QUEUE="skx"
+QUEUE="spr"
 INTERVAL=200000000
 TRACE_LEN=250000000
 WARMUP=60
-MAXK=30
-BBV_DURATION=600
+MAXK=5
+BBV_DURATION=300
 
 # ============================================================
 # Parse arguments
@@ -54,8 +54,8 @@ usage() {
     echo "  -i INTERVAL     BBV interval size (default: 200000000)"
     echo "  -t TRACE_LEN    instructions to trace per simpoint (default: 250000000)"
     echo "  -w WARMUP       server warmup seconds (default: 60)"
-    echo "  -k MAXK         max SimPoint clusters (default: 30)
-  -d BBV_DURATION seconds to run BBV collection (default: 300)"
+    echo "  -k MAXK         max SimPoint clusters (default: 30)"
+    echo "  -d BBV_DURATION seconds to run BBV collection (default: 300)"
     exit 1
 }
 
@@ -128,7 +128,7 @@ echo "============================================"
 JOB_ID=$(sbatch \
     --partition="${QUEUE}" \
     --export=ALL,BENCHMARK="${BENCHMARK}",INTERVAL="${INTERVAL}",TRACE_LEN="${TRACE_LEN}",WARMUP="${WARMUP}",MAXK="${MAXK}",BBV_DURATION="${BBV_DURATION}" \
-    --job-name="GEN_TRACE_${BENCHMARK}" \
+    --job-name="GEN_${BENCHMARK}" \
     --error="job_files/trace_${BENCHMARK}_%j.e" \
     --output="job_files/trace_${BENCHMARK}_%j.o" \
     --mail-user="${EMAIL}" \

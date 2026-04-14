@@ -304,68 +304,96 @@ SimPoint 3.2 was written for older GCC versions. `setup_tools.sh` automatically 
 
 Once tools are built and `config.sh` has been sourced (see [Tool Locations and Configuration](#tool-locations-and-configuration)), the full pipeline runs as a single SLURM job submission.
 
-### Running the Full Pipeline
+### How the Pipeline Works
 
-Submit a trace generation job for a benchmark with:
+Each benchmark server is started directly under PIN from the beginning. The pipeline waits for the server port to open (checked via `/proc/net/tcp`), then adds a settling period before starting the load generator to ensure the server has fully initialized before requests arrive. This avoids capturing startup/initialization behavior in the traces.
+
+The `champsim_tracer.so` implements **single-pass multi-simpoint tracing** — it reads the SimPoint output at startup, sorts windows by skip offset, and advances through the instruction stream opening and closing output files as `instrCount` enters and exits each window. `PIN_Detach()` is called after the last window completes, allowing the server to keep running.
+
+### Running the Full Pipeline (SLURM)
+
+Submit a trace generation job for a benchmark:
 
 ```bash
 source scripts/config.sh
 bash scripts/generate_traces.sh -b feedsim
 ```
 
-This submits `scripts/slurms/generate_traces.slurm` to the SLURM scheduler, which executes all three steps automatically:
+This submits `scripts/slurms/generate_traces.slurm` which executes all three steps:
 
-1. **BBV collection** — runs the benchmark server under PIN with `bbtrace.so`, starts the load generator, collects basic block vectors to `vectors/<benchmark>.T.0.bb`
-2. **SimPoint analysis** — runs SimPoint on the `.bb` file to identify representative simulation points
-3. **ChampSim trace generation** — runs `champsim_tracer.so` once per simulation point, saving traces to `traces/dcperf/`
+1. **BBV collection** — server started under PIN with `bbtrace.so`, load generator started after initialization, BBVs written to `vectors/BBVs/<benchmark>.T.0.bb`
+2. **SimPoint analysis** — SimPoint clusters the BBV data to identify representative simulation points, output to `vectors/simpoints/` and `vectors/weights/`
+3. **ChampSim trace generation** — server started under PIN with `champsim_tracer.so`, all simpoints captured in a single pass, raw traces compressed with `xz` to `traces/dcperf/<benchmark>/`
 
 Optional flags:
 ```bash
 bash scripts/generate_traces.sh \
     -b feedsim \
-    -q skx-dev \          # SLURM queue (default: skx, use skx-dev for testing)
+    -q spr \              # SLURM queue (default: spr)
     -i 200000000 \        # BBV interval size (default: 200M)
-    -t 250000000 \        # instructions to trace per simpoint (default: 250M = 50M warmup + 200M sim)
-    -w 60 \               # server warmup seconds (default: 60)
-    -k 30                 # max SimPoint clusters (default: 30)
+    -t 250000000 \        # instructions to trace per simpoint (default: 250M)
+    -w 120 \              # server warmup seconds after client connects (default: 120)
+    -k 5 \                # max SimPoint clusters (default: 5)
+    -d 1800                # BBV collection duration in seconds (default: 600)
 ```
 
 Monitor the job:
 ```bash
 squeue -j <job_id>
-tail -f job_files/trace_DCPerf_Trace_<job_id>.o
+tail -f job_files/gen_trace_feedsim_<job_id>.o
 ```
 
 ### Running Steps Manually
 
-If you need to run individual steps outside of SLURM (e.g. on an idev node):
+If you need to run individual steps on an idev node:
 
-**Step 1 — Collect BBVs:**
+**Step 1 — Collect BBVs** (server started under PIN, client started after initialization):
 ```bash
-bash scripts/run/run_feedsim_trace.sh --mode bbv
-bash scripts/run/run_taobench_trace.sh --mode bbv
-bash scripts/run/run_django_trace.sh --mode bbv
+bash scripts/run/run_feedsim_trace.sh --mode bbv --bbv-duration 1800
+bash scripts/run/run_taobench_trace.sh --mode bbv --bbv-duration 1800
+bash scripts/run/run_django_trace.sh --mode bbv --bbv-duration 1800
 ```
+
+Longer BBV collection (20-30 minutes) produces more intervals for better SimPoint clustering. BBV files are written to `vectors/BBVs/<benchmark>.T.0.bb`.
 
 **Step 2 — Run SimPoint:**
 ```bash
+# Replace <benchmark> with feedsim, taobench, or django
 ${SIMPOINT} \
-    -loadFVFile ${VECTORS_DIR}/<benchmark>.T.0.bb \
-    -saveSimpoints ${VECTORS_DIR}/<benchmark>.T.0.simpoints \
-    -saveSimpointWeights ${VECTORS_DIR}/<benchmark>.T.0.weights \
-    -maxK 30
+    -loadFVFile ${VECTORS_DIR}/BBVs/<benchmark>.T.0.bb \
+    -saveSimpoints ${VECTORS_DIR}/simpoints/<benchmark>.T.0.simpoints \
+    -saveSimpointWeights ${VECTORS_DIR}/weights/<benchmark>.T.0.weights \
+    -maxK 5
 ```
 
-**Step 3 — Generate traces:**
+**Step 3 — Generate traces** (single-pass, all simpoints captured in one PIN attach):
 ```bash
 bash scripts/run/run_feedsim_trace.sh --mode trace
 bash scripts/run/run_taobench_trace.sh --mode trace
 bash scripts/run/run_django_trace.sh --mode trace
 ```
 
+### Vectors Directory Structure
+
+```
+vectors/
+├── BBVs/
+│   ├── feedsim.T.0.bb       # bbtrace output (one file per benchmark)
+│   ├── taobench.T.0.bb
+│   └── django.T.0.bb
+├── simpoints/
+│   ├── feedsim.T.0.simpoints
+│   ├── taobench.T.0.simpoints
+│   └── django.T.0.simpoints
+└── weights/
+    ├── feedsim.T.0.weights
+    ├── taobench.T.0.weights
+    └── django.T.0.weights
+```
+
 ### Trace Naming
 
-Traces are saved to `traces/dcperf/` named `<benchmark>_sp<N>_cluster<C>.champsim.xz`. Trace files are gitignored and not committed to the repository.
+Traces are saved to `traces/dcperf/<benchmark>/` named `<benchmark>_sp<N>_cluster<C>.champsimtrace.xz`. Trace files are not committed to the repository.
 
 ---
 
@@ -384,7 +412,7 @@ results/
 
 ## Notes
 
-- **Traces not stored in this repo:** Trace files are gitignored and not tracked. SPEC traces must be downloaded via `bash scripts/download_spectraces.sh` (batch) or `source scripts/slurms/download_spectraces.slurm` (idev). DCPerf traces are generated locally via the trace generation pipeline.
+- **Traces not stored in this repo:** Trace files are not tracked by git. SPEC traces are downloaded via `bash scripts/download_spectraces.sh`. DCPerf traces are generated via the trace generation pipeline and stored in `traces/dcperf/<benchmark>/`.
 - **Binaries compiled for x86_64:** All binaries in `benchmark_binaries/DCPerf/` target Stampede3 SKX nodes (x86_64, Rocky Linux 9, GCC 13.2.0) and will not run on ARM.
 - **Shared libraries bundled:** Use the provided wrapper scripts (`run_leafnode.sh`, `run_server.sh`, `run_uwsgi.sh`) or manually set `LD_LIBRARY_PATH` to the `lib/` subdirectory.
 - **`vectors/` is gitignored:** BBV output files from PIN can be very large for long-running server workloads. They are stored in `vectors/` which is gitignored. They are only needed as intermediate files to generate SimPoint output and can be deleted afterwards.

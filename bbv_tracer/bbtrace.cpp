@@ -32,15 +32,16 @@ END_LEGAL */
 /*
   @ORIGINAL_AUTHOR: Robert Muth
   MODIFIED: Outputs SimPoint FV format (T: lines) directly instead of
-            raw block ID trace, eliminating the need for a post-processing
-            conversion step before running SimPoint.
+            raw block ID trace. All threads contribute to a single shared
+            global BBV, producing one output file regardless of thread count.
 */
 
 /* ===================================================================== */
 /*! @file
  *  PIN tool for collecting Basic Block Vectors in SimPoint FV format.
- *  Outputs one T: line per interval containing sparse block execution counts.
- *  Use -interval to set the instruction interval size (default 100M).
+ *  All threads share a single global interval counter and output file.
+ *  Outputs one T: line per interval for direct use with SimPoint.
+ *  Use -interval to set the instruction interval size (default 200M).
  */
 
  #include <map>
@@ -55,7 +56,6 @@ END_LEGAL */
  using namespace std;
  using namespace INSTLIB;
  
- #define MAX_THREADS 256
  #define MAX_IMAGES 250
  
  /* ===================================================================== */
@@ -151,46 +151,32 @@ END_LEGAL */
  static UINT32 Pid;
  
  /* ===================================================================== */
- /* Per-thread profile: interval state                                      */
+ /* Global shared profile — all threads contribute to one BBV              */
  /* ===================================================================== */
  
- class PROFILE
+ static PIN_LOCK global_lock;
+ static ofstream BbFile;
+ static INT64 GlobalInstructionCount = 0;
+ static INT64 IntervalInstructionCount = 0;
+ static INT64 IntervalIndex = 0;
+ static map<INT32, INT64> IntervalBlockCounts;
+ 
+ static VOID EmitInterval()
  {
-   public:
-     PROFILE()
-         : GlobalInstructionCount(0),
-           IntervalInstructionCount(0),
-           IntervalIndex(0)
-     {}
+     if (IntervalBlockCounts.empty())
+         return;
  
-     ofstream BbFile;
-     INT64 GlobalInstructionCount;
-     INT64 IntervalInstructionCount;
-     INT64 IntervalIndex;
- 
-     // Sparse block count map for current interval: block_id -> count
-     map<INT32, INT64> IntervalBlockCounts;
- 
-     // Emit current interval as a T: line and reset
-     VOID EmitInterval()
+     BbFile << "T";
+     for (auto &kv : IntervalBlockCounts)
      {
-         if (IntervalBlockCounts.empty())
-             return;
- 
-         BbFile << "T";
-         for (auto &kv : IntervalBlockCounts)
-         {
-             BbFile << " :" << dec << kv.first << ":" << kv.second;
-         }
-         BbFile << " " << endl;
- 
-         IntervalBlockCounts.clear();
-         IntervalInstructionCount = 0;
-         IntervalIndex++;
+         BbFile << " :" << dec << kv.first << ":" << kv.second;
      }
- };
+     BbFile << " " << endl;
  
- static PROFILE **profiles;
+     IntervalBlockCounts.clear();
+     IntervalInstructionCount = 0;
+     IntervalIndex++;
+ }
  
  /* ===================================================================== */
  /* Command line switches                                                   */
@@ -199,15 +185,16 @@ END_LEGAL */
  KNOB<string> KnobOutputFile(KNOB_MODE_WRITEONCE, "pintool",
      "o", "bbtrace.bb", "output file name for SimPoint FV data");
  KNOB<BOOL> KnobPid(KNOB_MODE_WRITEONCE, "pintool",
-     "pid", "0", "use PID in output file names");
+     "pid", "0", "use PID in output file name");
  KNOB<UINT64> KnobInterval(KNOB_MODE_WRITEONCE, "pintool",
-     "interval", "100000000", "instruction interval size for SimPoint (default 100M)");
+     "interval", "200000000", "instruction interval size for SimPoint (default 200M)");
  
  /* ===================================================================== */
  
  INT32 Usage()
  {
      cerr << "This tool collects Basic Block Vectors in SimPoint FV format.\n"
+          << "All threads contribute to a single shared output file.\n"
           << "Output is one T: line per interval for direct use with SimPoint.\n\n";
      cerr << KNOB_BASE::StringKnobSummary() << endl;
      return -1;
@@ -228,22 +215,23 @@ END_LEGAL */
  /* Core instrumentation                                                    */
  /* ===================================================================== */
  
- // Called once per basic block execution
+ // Called once per basic block execution — all threads share the global profile
  VOID CountBlock(BLOCK *block, THREADID tid)
  {
-     PROFILE *prof = profiles[tid];
      INT32 insCount = block->StaticInstructionCount();
  
-     // Accumulate block count for this interval
-     prof->IntervalBlockCounts[block->Id()]++;
-     prof->IntervalInstructionCount += insCount;
-     prof->GlobalInstructionCount += insCount;
+     PIN_GetLock(&global_lock, tid + 1);
  
-     // Emit interval when we reach the interval size
-     if (prof->IntervalInstructionCount >= (INT64)KnobInterval.Value())
+     IntervalBlockCounts[block->Id()]++;
+     IntervalInstructionCount += insCount;
+     GlobalInstructionCount += insCount;
+ 
+     if (IntervalInstructionCount >= (INT64)KnobInterval.Value())
      {
-         prof->EmitInterval();
+         EmitInterval();
      }
+ 
+     PIN_ReleaseLock(&global_lock);
  }
  
  static BLOCK *LookupBlock(BBL bbl)
@@ -260,9 +248,9 @@ END_LEGAL */
              sec = RTN_Sec(rtn);
          if (SEC_Valid(sec))
              img = SEC_Img(sec);
-         BLOCK *block = new BLOCK(key, BBL_NumIns(bbl), img);
-         block_map.insert(BLOCK_PAIR(key, block));
-         return block;
+         BLOCK *blk = new BLOCK(key, BBL_NumIns(bbl), img);
+         block_map.insert(BLOCK_PAIR(key, blk));
+         return blk;
      }
      else
      {
@@ -287,44 +275,50 @@ END_LEGAL */
  /* File management                                                         */
  /* ===================================================================== */
  
- static VOID OpenFile(THREADID tid)
+ static VOID OpenFile()
  {
-     char num[100];
+     string fname;
      if (KnobPid)
-         sprintf(num, ".T.%u.%d.bb", (unsigned)Pid, (int)tid);
+         fname = KnobOutputFile.Value() + ".T." + decstr(Pid) + ".bb";
      else
-         sprintf(num, ".T.%d.bb", (int)tid);
-     string tname = num;
-     profiles[tid]->BbFile.open((KnobOutputFile.Value() + tname).c_str());
+         fname = KnobOutputFile.Value() + ".T.0.bb";
+ 
+     BbFile.open(fname.c_str());
+     if (!BbFile.is_open())
+     {
+         cerr << "ERROR: Could not open output file: " << fname << endl;
+         PIN_ExitProcess(1);
+     }
  }
  
  VOID Image(IMG img, VOID *v)
  {
-     if (!profiles[0]->BbFile.is_open())
-         OpenFile(0);
- 
+     PIN_GetLock(&global_lock, 1);
+     if (!BbFile.is_open())
+         OpenFile();
      ASSERTX(IMG_INFO::_currentImgId < (MAX_IMAGES - 1));
      img_info[IMG_INFO::_currentImgId] = new IMG_INFO(img);
      IMG_INFO::_currentImgId++;
+     PIN_ReleaseLock(&global_lock);
  }
  
+ // ThreadStart no longer opens per-thread files — single global file only
  VOID ThreadStart(THREADID tid, CONTEXT *ctxt, INT32 flags, VOID *v)
  {
-     ASSERTX(tid < MAX_THREADS);
-     if (!profiles[tid]->BbFile.is_open())
-         OpenFile(tid);
- }
- 
- VOID ThreadFini(THREADID tid, const CONTEXT *ctxt, INT32 code, VOID *v)
- {
-     ASSERTX(profiles[tid]->BbFile.is_open());
-     // Emit any remaining partial interval
-     profiles[tid]->EmitInterval();
-     profiles[tid]->BbFile.close();
+     PIN_GetLock(&global_lock, tid + 1);
+     if (!BbFile.is_open())
+         OpenFile();
+     PIN_ReleaseLock(&global_lock);
  }
  
  VOID Fini(INT32 code, VOID *v)
  {
+     PIN_GetLock(&global_lock, 1);
+     // Emit any remaining partial interval
+     EmitInterval();
+     if (BbFile.is_open())
+         BbFile.close();
+     PIN_ReleaseLock(&global_lock);
  }
  
  /* ===================================================================== */
@@ -336,15 +330,11 @@ END_LEGAL */
      if (PIN_Init(argc, argv))
          return Usage();
  
-     profiles = new PROFILE *[MAX_THREADS];
-     memset(profiles, 0, MAX_THREADS * sizeof(profiles[0]));
-     for (THREADID tid = 0; tid < MAX_THREADS; tid++)
-         profiles[tid] = new PROFILE();
+     PIN_InitLock(&global_lock);
  
      Pid = getpid();
  
      PIN_AddThreadStartFunction(ThreadStart, 0);
-     PIN_AddThreadFiniFunction(ThreadFini, 0);
      TRACE_AddInstrumentFunction(Trace, 0);
      IMG_AddInstrumentFunction(Image, 0);
      PIN_AddFiniFunction(Fini, 0);

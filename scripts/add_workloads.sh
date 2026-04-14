@@ -19,6 +19,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/config.sh"
 
 # ============================================================
 # Validate
@@ -57,10 +58,10 @@ for bench_dir in "$@"; do
     while IFS= read -r tracefile; do
         # Entry format: <benchmark_dir>/<filename>
         ENTRIES+=("${bench_dir}/$(basename "${tracefile}")")
-    done < <(find "${FULL_PATH}" -maxdepth 1 -name "*.xz" -o -name "*.champsim.xz" \
+    done < <(find "${FULL_PATH}" -maxdepth 1 -name "*.xz" \
              2>/dev/null | sort)
 
-    echo "Found $(find "${FULL_PATH}" -maxdepth 1 \( -name "*.xz" -o -name "*.champsim.xz" \) 2>/dev/null | wc -l) traces in ${bench_dir}/"
+    echo "Found $(find "${FULL_PATH}" -maxdepth 1 \( -name "*.xz" \) 2>/dev/null | wc -l) traces in ${bench_dir}/"
 done
 
 if [ ${#ENTRIES[@]} -eq 0 ]; then

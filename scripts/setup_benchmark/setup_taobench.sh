@@ -11,7 +11,6 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/../..")"
 DCPERF_ROOT="${REPO_ROOT}/DCPerf"
 DEST="${REPO_ROOT}/benchmark_binaries/DCPerf/taobench"
 PKG="${DCPERF_ROOT}/packages/tao_bench"
@@ -81,12 +80,10 @@ cp "${TAO_BENCH}/build-deps/lib/libevent-2.1.so.7" "${DEST}/lib/"
 cp "${TAO_BENCH}/db_items.json" "${DEST}/"
 cp "${TAO_BENCH}/leader_sizes.json" "${DEST}/"
 cp -r "${TAO_BENCH}/certs" "${DEST}/"
-cp -r "${TAO_BENCH}/affinitize" "${DEST}/"
-cp "${PKG}/run.py" "${DEST}/"
-cp "${PKG}/run_standalone.py" "${DEST}/"
-cp "${PKG}/run_autoscale.py" "${DEST}/"
-cp "${PKG}/args_utils.py" "${DEST}/"
-cp "${PKG}/parser.py" "${DEST}/"
+# Python orchestration scripts (run.py, run_standalone.py, run_autoscale.py etc.)
+# are NOT copied — they depend on DCPerf's internal directory structure and
+# cannot be used from benchmark_binaries/. Trace generation uses tao_bench_server
+# directly via PIN. See scripts/run/run_taobench_trace.sh.
 
 cat > "${DEST}/run_server.sh" << 'EOF'
 #!/bin/bash

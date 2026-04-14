@@ -10,7 +10,6 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(readlink -f "${SCRIPT_DIR}/../..")"
 DCPERF_ROOT="${REPO_ROOT}/DCPerf"
 DEST="${REPO_ROOT}/benchmark_binaries/DCPerf/feedsim"
 
@@ -78,9 +77,9 @@ cp "${LOCAL}/lib/libjemalloc.so.2" "${DEST}/lib/"
 cp "${LOCAL}/lib/libgflags.so.2.2" "${DEST}/lib/"
 cp "${OPENSSL}/lib/libssl.so.1.1" "${DEST}/lib/"
 cp "${OPENSSL}/lib/libcrypto.so.1.1" "${DEST}/lib/"
-cp "${DCPERF_ROOT}/benchmarks/feedsim/run.sh" "${DEST}/"
-cp "${DCPERF_ROOT}/benchmarks/feedsim/run-feedsim-multi.sh" "${DEST}/"
-cp -r "${DCPERF_ROOT}/benchmarks/feedsim/src/scripts" "${DEST}/"
+# run.sh, run-feedsim-multi.sh and scripts/ are NOT copied — they reference
+# DCPerf internal paths and cannot be used from benchmark_binaries/.
+# Use run_leafnode.sh (generated below) instead.
 
 cat > "${DEST}/run_leafnode.sh" << 'EOF'
 #!/bin/bash
