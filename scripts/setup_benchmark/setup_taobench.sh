@@ -76,7 +76,7 @@ mkdir -p "${DEST}/lib"
 
 cp "${TAO_BENCH}/tao_bench_server" "${DEST}/"
 cp "${TAO_BENCH}/tao_bench_client" "${DEST}/"
-cp "${TAO_BENCH}/build-deps/lib/libevent-2.1.so.7" "${DEST}/lib/"
+cp "${TAO_BENCH}/build-deps/lib/*" "${DEST}/lib/"
 cp "${TAO_BENCH}/db_items.json" "${DEST}/"
 cp "${TAO_BENCH}/leader_sizes.json" "${DEST}/"
 cp -r "${TAO_BENCH}/certs" "${DEST}/"

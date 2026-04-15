@@ -37,8 +37,8 @@ QUEUE="spr"
 INTERVAL=200000000
 TRACE_LEN=250000000
 WARMUP=60
-MAXK=5
-BBV_DURATION=300
+MAXK=3
+BBV_DURATION=9000
 
 # ============================================================
 # Parse arguments
@@ -55,7 +55,7 @@ usage() {
     echo "  -t TRACE_LEN    instructions to trace per simpoint (default: 250000000)"
     echo "  -w WARMUP       server warmup seconds (default: 60)"
     echo "  -k MAXK         max SimPoint clusters (default: 30)"
-    echo "  -d BBV_DURATION seconds to run BBV collection (default: 300)"
+    echo "  -d BBV_DURATION seconds to run BBV collection (default: 3600)"
     exit 1
 }
 

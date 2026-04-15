@@ -34,6 +34,7 @@ TRACE_LEN=250000000
 CASSANDRA_WARMUP=120        # seconds to wait for Cassandra to start
 UWSGI_WARMUP=120            # seconds to wait for uWSGI to reach steady state
 BBV_DURATION=600            # seconds to collect BBVs under load
+WARMUP=120
 
 DJANGO_BIN="${REPO_ROOT}/benchmark_binaries/DCPerf/django"
 DJANGO_DATA="${REPO_ROOT}/benchmarks_data/django"
@@ -54,6 +55,7 @@ while [[ $# -gt 0 ]]; do
         --cassandra-warmup) CASSANDRA_WARMUP="$2"; shift 2 ;;
         --uwsgi-warmup)     UWSGI_WARMUP="$2";     shift 2 ;;
         --bbv-duration)     BBV_DURATION="$2";     shift 2 ;;
+        --warmup)           WARMUP="$2";           shift 2 ;;
         *) echo "Unknown option: $1"; exit 1 ;;
     esac
 done
@@ -119,20 +121,32 @@ sed "s/__HOST_IP__/${HOST_IP}/g" < "${CASSANDRA_YAML}.template" > "${CASSANDRA_Y
 sed "s/__CONCUR_WRITES__/128/g" < "${CASSANDRA_YAML}.tmp" > "${CASSANDRA_YAML}"
 rm -f "${CASSANDRA_YAML}.tmp"
 
+# Create logs directory needed by Cassandra JVM
+mkdir -p "${DJANGO_DATA}/apache-cassandra/logs"
+
 "${CASSANDRA}" -R -f &
 CASSANDRA_PID=$!
 
-echo "Waiting up to ${CASSANDRA_WARMUP}s for Cassandra to start..."
-RETRIES=${CASSANDRA_WARMUP}
-while ! nc -z localhost 9042 2>/dev/null; do
-    sleep 1
-    RETRIES=$(( RETRIES - 1 ))
-    if [ ${RETRIES} -le 0 ]; then
+echo "Waiting up to ${CASSANDRA_WARMUP}s for Cassandra to start (PID: ${CASSANDRA_PID})..."
+# Use /proc/net/tcp instead of nc — nc cannot connect to localhost on compute nodes
+# Port 9042 in hex = 0x235A
+ELAPSED=0
+while [ ${ELAPSED} -lt ${CASSANDRA_WARMUP} ]; do
+    sleep 5
+    ELAPSED=$(( ELAPSED + 5 ))
+    if ! kill -0 "${CASSANDRA_PID}" 2>/dev/null; then
+        echo "ERROR: Cassandra exited during startup."
+        exit 1
+    fi
+    if grep -q ":235A " /proc/net/tcp 2>/dev/null; then
+        echo "Cassandra is ready after ${ELAPSED}s."
+        break
+    fi
+    if [ ${ELAPSED} -ge ${CASSANDRA_WARMUP} ]; then
         echo "ERROR: Cassandra failed to start within ${CASSANDRA_WARMUP}s"
         exit 1
     fi
 done
-echo "Cassandra is ready."
 
 echo "[2/6] Starting memcached..."
 "${MEMCACHED}" -d -p 11211 -m 5120 -u "$(whoami)"

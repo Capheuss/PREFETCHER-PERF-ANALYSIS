@@ -20,10 +20,7 @@
 
 #SBATCH -N 1                                    # Total # of nodes
 #SBATCH -n 1                                    # Total # of mpi tasks
-#SBATCH -t 6:00:00                              # Runtime:
-                                                #   feedsim:  ~3-4h
-                                                #   taobench: ~4-5h
-                                                #   django:   ~5-6h
+#SBATCH -t 12:00:00                              # Max Runtime
 #SBATCH --mail-type=all                         # Email at begin, end, and fail
 #SBATCH -A CCR26004                             # Allocation name
 
