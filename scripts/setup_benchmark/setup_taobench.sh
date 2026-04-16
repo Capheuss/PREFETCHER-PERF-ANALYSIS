@@ -53,7 +53,7 @@ pip3 install click pyyaml tabulate pandas --quiet
 
 echo ""
 echo "[3/5] Installing patched TaoBench install script..."
-cp "${SCRIPT_DIR}/installation_patches/install_tao_bench_x86_64.sh" \
+cp "${SCRIPT_DIR}/setup_benchmark/installation_patches/install_tao_bench_x86_64.sh" \
    "${DCPERF_ROOT}/packages/tao_bench/install_tao_bench_x86_64.sh"
 chmod +x "${DCPERF_ROOT}/packages/tao_bench/install_tao_bench_x86_64.sh"
 

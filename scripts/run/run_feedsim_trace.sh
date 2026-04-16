@@ -1,15 +1,14 @@
 #!/bin/bash
 # run_feedsim_trace.sh
 # Full FeedSim trace generation pipeline:
-#   1. Starts LeafNodeRank server directly under PIN (bbtrace or champsim_tracer)
-#   2. Waits for server to fully initialize and reach steady state
-#   3. Starts DriverNodeRank client to generate load
+#   1. Starts LeafNodeRank server normally, waits for full initialization
+#   2. Starts DriverNodeRank client to generate load
+#   3. Attaches PIN to the server worker via -pid (same approach as django)
 #   4. Collects BBVs or generates ChampSim traces
 #   5. Cleans up
 #
-# The server is started under PIN from the beginning. The client is delayed
-# until the server has fully initialized (port open + settling time) to avoid
-# triggering a segfault in PageRank::rank() from premature requests.
+# PIN is attached after the server fully initializes to avoid capturing
+# startup behavior and to ensure consistent conditions between BBV and trace runs.
 #
 # Usage:
 #   # Step 1 - Collect BBVs:
@@ -40,9 +39,10 @@ CPU_THREADS=32
 CLIENT_THREADS=8
 CLIENT_CONNECTIONS=4
 
-FEEDSIM_DIR="${REPO_ROOT}/benchmark_binaries/DCPerf/feedsim"
-SERVER="${FEEDSIM_DIR}/LeafNodeRank"
-CLIENT="${FEEDSIM_DIR}/DriverNodeRank"
+FEEDSIM_DIR="${REPO_ROOT}/DCPerf/benchmarks/feedsim"
+SERVER="${FEEDSIM_DIR}/src/build/workloads/ranking/LeafNodeRank"
+CLIENT="${FEEDSIM_DIR}/src/build/workloads/ranking/DriverNodeRank"
+FEEDSIM_LIBS="${FEEDSIM_DIR}/third_party/local/lib:${FEEDSIM_DIR}/third_party/local/lib64:${FEEDSIM_DIR}/third_party/build-deps/lib"
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do
@@ -60,20 +60,23 @@ done
 # Validate
 if ! [ -f "${SERVER}" ]; then
     echo "ERROR: LeafNodeRank not found at ${SERVER}"
-    echo "Run: bash scripts/setup/setup_feedsim.sh"
+    echo "Run: bash scripts/setup_benchmark/setup_feedsim.sh"
     exit 1
 fi
 
-export LD_LIBRARY_PATH="${FEEDSIM_DIR}/lib:${LD_LIBRARY_PATH:-}"
+export LD_LIBRARY_PATH="${FEEDSIM_LIBS}:${LD_LIBRARY_PATH:-}"
 
 SERVER_PID=""
 CLIENT_PID=""
+PIN_PID=""
 
 cleanup() {
     echo "Cleaning up..."
     [ -n "${CLIENT_PID}" ] && kill "${CLIENT_PID}" 2>/dev/null || true
+    [ -n "${PIN_PID}" ]    && kill "${PIN_PID}"    2>/dev/null || true
     [ -n "${SERVER_PID}" ] && kill "${SERVER_PID}" 2>/dev/null || true
-    wait 2>/dev/null || true
+    wait "${CLIENT_PID}" 2>/dev/null || true
+    wait "${SERVER_PID}" 2>/dev/null || true
     echo "Done."
 }
 trap cleanup EXIT
@@ -91,82 +94,115 @@ echo "  Warmup:  ${WARMUP_SECONDS}s"
 echo "============================================"
 
 # ============================================================
-# Wait for server to fully initialize before starting client.
-# Polls until port is open then waits additional settling time.
+# Start server normally and wait for port to open
 # ============================================================
-wait_for_server() {
-    local pid=$1
-    local max_wait=300     # PIN instrumentation slows startup significantly
-    local elapsed=0
-    echo "  Waiting for server port ${PORT} to open..."
-    while [ ${elapsed} -lt ${max_wait} ]; do
-        sleep 5
-        elapsed=$(( elapsed + 5 ))
-        if ! kill -0 "${pid}" 2>/dev/null; then
-            echo "ERROR: Server exited during initialization."
-            exit 1
-        fi
-        # Check if port is bound by looking in /proc/net/tcp (works on compute nodes
-        # where nc may not be able to connect to localhost from within PIN)
-        # Port in /proc/net/tcp is in hex: 11222 decimal = 0x2BD6
-        PORT_HEX=$(printf "%04X" "${PORT}")
-        if grep -q ":${PORT_HEX} " /proc/net/tcp 2>/dev/null; then
-            echo "  Port bound after ${elapsed}s — waiting 60s for full initialization under PIN..."
-            sleep 60
-            return 0
-        fi
-    done
-    echo "ERROR: Server port never bound within ${max_wait}s."
+# FeedSim pipes its initialization output (Generate Time / Build Time lines)
+# to a temp log so we can detect when it goes quiet (fully initialized).
+FEEDSIM_INIT_LOG=$(mktemp /tmp/feedsim_init_XXXXXX.log)
+
+echo "[1/4] Starting LeafNodeRank server..."
+"${SERVER}" \
+    --port="${PORT}" \
+    --threads="${THREADS}" \
+    --cpu_threads="${CPU_THREADS}" > "${FEEDSIM_INIT_LOG}" 2>&1 &
+SERVER_PID=$!
+
+echo "[2/4] Waiting for server to fully initialize..."
+PORT_HEX=$(printf "%04X" "${PORT}")
+ELAPSED=0
+SERVER_READY=0
+# First wait for port to bind
+while [ ${ELAPSED} -lt 300 ]; do
+    sleep 5; ELAPSED=$(( ELAPSED + 5 ))
+    if ! kill -0 "${SERVER_PID}" 2>/dev/null; then
+        echo "ERROR: Server exited during initialization."
+        cat "${FEEDSIM_INIT_LOG}" || true
+        rm -f "${FEEDSIM_INIT_LOG}"
+        exit 1
+    fi
+    if grep -q ":${PORT_HEX} " /proc/net/tcp 2>/dev/null; then
+        echo "  Server port bound after ${ELAPSED}s."
+        break
+    fi
+done
+# Now wait for initialization output (Generate Time/Build Time) to go quiet
+# This indicates the server has finished pre-building all graph data structures
+echo "  Waiting for server initialization output to settle..."
+LAST_SIZE=0
+QUIET_COUNT=0
+while [ ${QUIET_COUNT} -lt 6 ]; do   # 6 x 5s = 30s of quiet = fully ready
+    sleep 5
+    ELAPSED=$(( ELAPSED + 5 ))
+    if ! kill -0 "${SERVER_PID}" 2>/dev/null; then
+        echo "ERROR: Server exited during initialization."
+        cat "${FEEDSIM_INIT_LOG}" || true
+        rm -f "${FEEDSIM_INIT_LOG}"
+        exit 1
+    fi
+    CURRENT_SIZE=$(wc -c < "${FEEDSIM_INIT_LOG}" 2>/dev/null || echo 0)
+    if [ "${CURRENT_SIZE}" -eq "${LAST_SIZE}" ]; then
+        QUIET_COUNT=$(( QUIET_COUNT + 1 ))
+    else
+        QUIET_COUNT=0
+        LAST_SIZE="${CURRENT_SIZE}"
+    fi
+    if [ ${ELAPSED} -gt 600 ]; then
+        echo "  WARNING: Server still printing after 600s — proceeding anyway."
+        break
+    fi
+done
+echo "  Server fully initialized after ${ELAPSED}s."
+SERVER_READY=1
+rm -f "${FEEDSIM_INIT_LOG}"
+if [ "${SERVER_READY}" -eq 0 ]; then
+    echo "ERROR: Server port never bound within 300s."
     exit 1
-}
+fi
+
+echo "[3/4] Starting DriverNodeRank client to generate load..."
+for attempt in 1 2 3; do
+    "${CLIENT}" \
+        --server "127.0.0.1:${PORT}" \
+        --threads="${CLIENT_THREADS}" \
+        --connections="${CLIENT_CONNECTIONS}" &
+    CLIENT_PID=$!
+    sleep 10
+    if kill -0 "${CLIENT_PID}" 2>/dev/null; then
+        echo "  Client connected on attempt ${attempt}."
+        break
+    fi
+    echo "  Client attempt ${attempt} failed, retrying in 15s..."
+    sleep 15
+done
+if ! kill -0 "${CLIENT_PID}" 2>/dev/null; then
+    echo "ERROR: Client failed to connect after 3 attempts."
+    exit 1
+fi
+
+echo "Waiting ${WARMUP_SECONDS}s for steady state before attaching PIN..."
+sleep "${WARMUP_SECONDS}"
 
 if [ "${MODE}" = "bbv" ]; then
     # ============================================================
-    # BBV Collection — server started under PIN (bbtrace)
+    # BBV Collection — attach PIN bbtrace to running server
     # ============================================================
-    echo "[1/4] Starting LeafNodeRank under PIN (bbtrace)..."
-    ${PIN} -t "${BBV_TOOL}" \
+    echo "[4/4] Attaching PIN bbtrace to server PID ${SERVER_PID}..."
+    ${PIN} -pid "${SERVER_PID}" \
+        -t "${BBV_TOOL}" \
         -o "${VECTORS_DIR}/BBVs/feedsim" \
-        -interval "${INTERVAL}" \
-        -- "${SERVER}" \
-            --port="${PORT}" \
-            --threads="${THREADS}" \
-            --cpu_threads="${CPU_THREADS}" &
-    SERVER_PID=$!
-
-    echo "[2/4] Waiting for server initialization..."
-    wait_for_server "${SERVER_PID}"
-
-    echo "[3/4] Starting DriverNodeRank client to generate load..."
-    # Retry client connection — server may need a moment after port binds
-    CLIENT_PID=""
-    for attempt in 1 2 3; do
-        "${CLIENT}" \
-            --server "127.0.0.1:${PORT}" \
-            --threads="${CLIENT_THREADS}" \
-            --connections="${CLIENT_CONNECTIONS}" &
-        CLIENT_PID=$!
-        sleep 10
-        if kill -0 "${CLIENT_PID}" 2>/dev/null; then
-            echo "  Client connected on attempt ${attempt}."
-            break
-        fi
-        echo "  Client attempt ${attempt} failed, retrying in 15s..."
-        sleep 15
-    done
-
-    if ! kill -0 "${CLIENT_PID}" 2>/dev/null; then
-        echo "ERROR: Client failed to connect after 3 attempts."
-        exit 1
-    fi
-
-    echo "[4/4] Waiting ${WARMUP_SECONDS}s for steady state, then collecting BBVs for ${BBV_DURATION}s..."
-    sleep "${WARMUP_SECONDS}"
+        -interval "${INTERVAL}" &
+    PIN_PID=$!
 
     echo "BBV collection running for ${BBV_DURATION}s under load..."
     sleep "${BBV_DURATION}"
 
-    echo "BBV collection duration reached — stopping server..."
+    echo "BBV collection duration reached — stopping..."
+    kill "${PIN_PID}" 2>/dev/null || true
+    wait "${PIN_PID}" 2>/dev/null || true
+    PIN_PID=""
+    kill "${CLIENT_PID}" 2>/dev/null || true
+    wait "${CLIENT_PID}" 2>/dev/null || true
+    CLIENT_PID=""
     kill "${SERVER_PID}" 2>/dev/null || true
     wait "${SERVER_PID}" 2>/dev/null || true
     SERVER_PID=""
@@ -184,7 +220,7 @@ if [ "${MODE}" = "bbv" ]; then
 
 elif [ "${MODE}" = "trace" ]; then
     # ============================================================
-    # ChampSim Trace Generation — server started under PIN (champsim_tracer)
+    # ChampSim Trace Generation — attach PIN champsim_tracer to running server
     # ============================================================
     if ! [ -f "${VECTORS_DIR}/simpoints/feedsim.T.0.simpoints" ]; then
         echo "ERROR: SimPoints file not found: ${VECTORS_DIR}/simpoints/feedsim.T.0.simpoints"
@@ -192,64 +228,33 @@ elif [ "${MODE}" = "trace" ]; then
         exit 1
     fi
 
-    echo "[1/4] Starting LeafNodeRank under PIN (champsim_tracer)..."
-    # The tracer is started but doesn't write anything yet — it fast-forwards
-    # through instrCount until it hits the first simpoint's skip value.
-    # The server needs to be under load for instrCount to advance.
-
-    # Start server under PIN with champsim_tracer, writing to a temp fifo
-    echo "[2/4] Waiting for server initialization..."
-
-    # Start server under PIN with champsim_tracer.so
-    ${PIN} -t "${CHAMPSIM_TRACER}" \
+    echo "[4/4] Attaching PIN champsim_tracer to server PID ${SERVER_PID}..."
+    ${PIN} -pid "${SERVER_PID}" \
+        -t "${CHAMPSIM_TRACER}" \
         -simpoints "${VECTORS_DIR}/simpoints/feedsim.T.0.simpoints" \
         -weights   "${VECTORS_DIR}/weights/feedsim.T.0.weights" \
         -output    "${DCPERF_TRACES_DIR}/feedsim" \
         -benchmark "feedsim" \
         -trace_len "${TRACE_LEN}" \
-        -interval  "${INTERVAL}" \
-        -- "${SERVER}" \
-            --port="${PORT}" \
-            --threads="${THREADS}" \
-            --cpu_threads="${CPU_THREADS}" &
-    SERVER_PID=$!
+        -interval  "${INTERVAL}" &
+    PIN_PID=$!
 
-    wait_for_server "${SERVER_PID}"
+    echo "Tracing in progress — waiting for server to finish (PIN exits it when done)..."
+    # Wait for the server process to exit — PIN_ExitApplication kills it when all simpoints done
+    tail --pid="${SERVER_PID}" -f /dev/null 2>/dev/null || true
+    SERVER_PID=""
+    echo "  Server/PIN exited."
 
-    echo "[3/4] Starting DriverNodeRank client to generate load..."
-    CLIENT_PID=""
-    for attempt in 1 2 3; do
-        "${CLIENT}" \
-            --server "127.0.0.1:${PORT}" \
-            --threads="${CLIENT_THREADS}" \
-            --connections="${CLIENT_CONNECTIONS}" &
-        CLIENT_PID=$!
-        sleep 10
-        if kill -0 "${CLIENT_PID}" 2>/dev/null; then
-            echo "  Client connected on attempt ${attempt}."
-            break
-        fi
-        echo "  Client attempt ${attempt} failed, retrying in 15s..."
-        sleep 15
-    done
-
-    if ! kill -0 "${CLIENT_PID}" 2>/dev/null; then
-        echo "ERROR: Client failed to connect after 3 attempts."
-        exit 1
+    # Validate simpoint count
+    EXPECTED=$(wc -l < "${VECTORS_DIR}/simpoints/feedsim.T.0.simpoints")
+    ACTUAL=$(find "${DCPERF_TRACES_DIR}/feedsim" -name "*.champsimtrace.xz" | wc -l)
+    echo ""
+    if [ "${ACTUAL}" -lt "${EXPECTED}" ]; then
+        echo "WARNING: Only ${ACTUAL}/${EXPECTED} simpoints were traced — PIN may have exited early."
+    else
+        echo "All ${ACTUAL} simpoints traced successfully."
     fi
 
-    echo "[4/4] Waiting ${WARMUP_SECONDS}s for steady state, then tracing all simpoints..."
-    sleep "${WARMUP_SECONDS}"
-
-    echo "Tracing in progress — waiting for PIN to finish and exit..."
-
-    wait "${SERVER_PID}" || true
-    SERVER_PID=""
-
-    echo ""
-    echo "All simpoints traced."
-
-    # Compress the raw trace files
     echo "Compressing trace files..."
     for raw_file in "${DCPERF_TRACES_DIR}/feedsim"/*.champsimtrace.xz; do
         [ -f "${raw_file}" ] || continue

@@ -246,7 +246,7 @@ done
 msg "Applying Stampede3 compatibility patches..."
 
 find "${FEEDSIM_ROOT_SRC}/src/third_party" -name "CMakeLists.txt" \
-    -exec sed -i 's/cmake_minimum_required *(VERSION *\([0-9]*\.[0-9]*\(\.[0-9]*\)*\))/cmake_minimum_required(VERSION \1...3.5)/g' {} \;
+    -exec sed -i 's/cmake_minimum_required *(VERSION *[^)]*)/cmake_minimum_required(VERSION 3.16)/g' {} \;
 
 sed -i "s|find_package(DoubleConversion MODULE REQUIRED)|set(DOUBLE_CONVERSION_INCLUDE_DIR \"${LOCAL_PREFIX}/include\")\nset(DOUBLE_CONVERSION_INCLUDE_DIRS \"${LOCAL_PREFIX}/include\")\nset(DOUBLE_CONVERSION_LIBRARY \"${LOCAL_PREFIX}/lib64/libdouble-conversion.a\")\nset(DOUBLE_CONVERSION_LIBRARIES \"${LOCAL_PREFIX}/lib64/libdouble-conversion.a\")\nfind_package(DoubleConversion MODULE REQUIRED)|" \
     "${FEEDSIM_ROOT_SRC}/src/third_party/folly/CMake/folly-deps.cmake"
