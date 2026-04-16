@@ -65,8 +65,8 @@ fi
 # Apply exported overrides (passed from generate_traces.sh)
 INTERVAL="${INTERVAL:-200000000}"
 TRACE_LEN="${TRACE_LEN:-250000000}"
-WARMUP="${WARMUP:-120}"
-MAXK="${MAXK:-5}"
+WARMUP="${WARMUP:-30}"
+MAXK="${MAXK:-3}"
 BBV_DURATION="${BBV_DURATION:-600}"  # seconds to collect BBVs (default 10 min)
 
 # ---------------------------------------------------

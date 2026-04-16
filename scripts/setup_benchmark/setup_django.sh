@@ -93,7 +93,7 @@ mkdir -p "${DEST}/lib"
 
 # Compiled artifacts only (no venv - rebuilt by setup script)
 cp "${UWSGI_BIN}" "${DEST}/"
-cp "${DJANGO_SERVER}/libicachebuster.so" "${DEST}/"
+cp "${DJANGO_SERVER}/libicachebuster.so" "${DEST}/lib/" 2>/dev/null || true
 cp "${SIEGE_BIN}" "${DEST}/"
 cp "${LOCAL}/bin/memcached" "${DEST}/"
 cp "${LOCAL}/lib/libmemcached.so"* "${DEST}/lib/" 2>/dev/null || true
