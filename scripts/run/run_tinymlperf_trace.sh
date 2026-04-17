@@ -78,7 +78,7 @@ case "${BENCH}" in
     ad)
         # AD runs ~40K iter/s — needs more iterations to generate sufficient BBV intervals
         MODEL="${TINY_MODELS}/anomaly_detection/trained_models/ad01_fp32.tflite"
-        [ -z "${ITERATIONS}" ] && ITERATIONS=1000000
+        [ -z "${ITERATIONS}" ] && ITERATIONS=500000
         ;;
     *)
         echo "ERROR: Unknown benchmark '${BENCHMARK_FULL}'."
