@@ -8,6 +8,6 @@
 [submodule "MLPerf/inference"]
 	path = MLPerf/inference
 	url = https://github.com/mlcommons/inference.git
-[submodule "MLPerf/training"]
-	path = MLPerf/training
-	url = https://github.com/mlcommons/training.git
+[submodule "MLPerf/tiny"]
+	path = MLPerf/tiny
+	url = https://github.com/mlcommons/tiny.git
