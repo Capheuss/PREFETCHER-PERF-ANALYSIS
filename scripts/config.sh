@@ -36,22 +36,29 @@ export SIMPOINT_SRC="${SIMPOINT_SRC:-/path/to/SimPoint.3.2}"
 export SIMPOINT="${SIMPOINT_SRC}/bin/simpoint"
 
 # ============================================================
-# DCPerf benchmark binaries
+# Django runtime data directory
+# Cassandra, Java 8, and memcached are installed here by setup_django.sh.
+# This directory is gitignored. Override before sourcing if using a custom path.
 # ============================================================
-export FEEDSIM_SERVER="${REPO_ROOT}/benchmark_binaries/DCPerf/feedsim/LeafNodeRank"
-export FEEDSIM_CLIENT="${REPO_ROOT}/benchmark_binaries/DCPerf/feedsim/DriverNodeRank"
-export TAOBENCH_SERVER="${REPO_ROOT}/benchmark_binaries/DCPerf/taobench/tao_bench_server"
-export TAOBENCH_CLIENT="${REPO_ROOT}/benchmark_binaries/DCPerf/taobench/tao_bench_client"
-export DJANGO_UWSGI="${REPO_ROOT}/benchmark_binaries/DCPerf/django/uwsgi"
+export DJANGO_DATA="${DJANGO_DATA:-${REPO_ROOT}/benchmarks_data/django}"
 
 # ============================================================
 # Trace output directory
 # ============================================================
 export TRACES_DIR="${REPO_ROOT}/traces"
 export DCPERF_TRACES_DIR="${TRACES_DIR}/dcperf"
-export MLPERF_TRACES_DIR="${TRACES_DIR}/mlperf"
+export TINYMLPERF_TRACES_DIR="${TRACES_DIR}/tinymlperf"
 export CPU2017_TRACES_DIR="${TRACES_DIR}/cpu2017"
 export CPU2006_TRACES_DIR="${TRACES_DIR}/cpu2006"
+
+# ============================================================
+# TinyMLPerf — TensorFlow Lite build paths
+# TFLite is built from source by setup_benchmark/setup_tinymlperf.sh.
+# Defaults to inside the repo. Override before sourcing if you want
+# the build artifacts elsewhere (e.g. on a scratch filesystem).
+# ============================================================
+export TFLITE_SRC_DIR="${TFLITE_SRC_DIR:-${REPO_ROOT}/tflite/tensorflow_src}"
+export TFLITE_BUILD_DIR="${TFLITE_BUILD_DIR:-${REPO_ROOT}/tflite/build}"
 
 # ============================================================
 # BBV vector output directory (gitignored - can be large)
