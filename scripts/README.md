@@ -13,7 +13,7 @@ source scripts/config.sh
 
 | File | Description |
 |------|-------------|
-| `config.sh` | Central configuration — defines `REPO_ROOT`, `PIN_ROOT`, `SIMPOINT_SRC`, tool paths, and trace directories. Edit this file once for your system, then source it before running anything. Use `git update-index --skip-worktree scripts/config.sh` to prevent local edits from being tracked. |
+| `config.sh` | Central configuration — defines `REPO_ROOT`, `PIN_ROOT`, `SIMPOINT_SRC`, `DJANGO_DATA`, tool paths, and trace directories. Edit this file once for your system, then source it before running anything. Use `git update-index --skip-worktree scripts/config.sh` to prevent local edits from being tracked. |
 
 ---
 
@@ -150,7 +150,6 @@ bash scripts/download_spectraces.sh traces/ -q normal
 ```bash
 # Generate cvp_subset.txt for AutoChamp from selected trace directories
 bash scripts/add_workloads.sh cpu2017 dcperf tinymlperf
-bash scripts/add_workloads.sh cpu2006 cpu2017 dcperf tinymlperf
 ```
 
 ---

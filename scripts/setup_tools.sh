@@ -22,6 +22,7 @@ source "${SCRIPT_DIR}/config.sh"
 
 BBV_TOOL="${REPO_ROOT}/bbv_tracer/obj-intel64/bbtrace.so"
 CHAMPSIM_TRACER="${REPO_ROOT}/ChampSim/tracer/pin/obj-intel64/champsim_tracer.so"
+SIMPOINT_BIN="${SIMPOINT_SRC}/bin/simpoint"
 
 echo "============================================"
 echo "  Tool Setup"
@@ -71,7 +72,7 @@ fi
 echo ""
 echo "[2/3] Building SimPoint..."
 
-if ! [ -f "${SIMPOINT}" ]; then
+if ! [ -f "${SIMPOINT_BIN}" ]; then
     if ! [ -d "${SIMPOINT_SRC}" ]; then
         echo "SimPoint source not found at ${SIMPOINT_SRC}"
         echo "Downloading SimPoint 3.2..."
@@ -102,6 +103,15 @@ if ! [ -f "${SIMPOINT}" ]; then
     # FVParser.cpp: add cstring
     grep -q "#include <cstring>" FVParser.cpp || \
         sed -i '/#include <sstream>/a #include <cstring>' FVParser.cpp
+    # FVParser.cpp: increase line buffer from 1MB stack to 256MB heap.
+    # Large server workloads (FeedSim etc.) have many unique basic blocks,
+    # producing BBV lines that exceed the 1MB default, causing:
+    # "Error: FVParser::nextLine() lines are too long for buffer"
+    sed -i 's/const int BUF_SIZE = 1024 \* 1024;/const int BUF_SIZE = 256 * 1024 * 1024;/' FVParser.cpp
+    sed -i 's/char buffer\[BUF_SIZE\];/char *buffer = new char[BUF_SIZE];/' FVParser.cpp
+    sed -i 's/if (eof()) { return false; }/if (eof()) { delete[] buffer; return false; }/' FVParser.cpp
+    sed -i 's/    if (result->size() > 0) {/    bool has_results = result->size() > 0;\n    delete[] buffer;\n    if (has_results) {/' FVParser.cpp
+    sed -i '/delete\[\] buffer;/{n;s/lineNumber++/lineNumber++/}' FVParser.cpp
     # Simpoint.cpp: fix ifstream/ofstream to bool conversion
     sed -i 's/Utilities::check(input,/Utilities::check(input.is_open(),/g' Simpoint.cpp
     sed -i 's/Utilities::check(output,/Utilities::check(output.is_open(),/g' Simpoint.cpp
@@ -132,7 +142,7 @@ echo "============================================"
 echo "  All tools ready!"
 echo ""
 echo "  bbtrace.so:          ${BBV_TOOL}"
-echo "  simpoint:            ${SIMPOINT}"
+echo "  simpoint:            ${SIMPOINT_BIN}"
 echo "  champsim_tracer.so:  ${CHAMPSIM_TRACER}"
 echo ""
 echo "  Update scripts/config.sh if your paths differ."
