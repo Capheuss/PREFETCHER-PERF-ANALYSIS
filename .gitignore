@@ -25,3 +25,5 @@ benchmarks_data/
 vectors/
 pintool.log
 pin.log
+
+tflite/

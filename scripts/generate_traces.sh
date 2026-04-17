@@ -7,7 +7,7 @@
 #   bash scripts/generate_traces.sh -b <benchmark> [options]
 #
 # Required:
-#   -b BENCHMARK    benchmark name (feedsim, taobench, or django)
+#   -b BENCHMARK    benchmark name (feedsim, taobench, django, tinymlperf_ic, tinymlperf_kws, tinymlperf_ad)
 #
 # Optional:
 #   -q QUEUE        SLURM queue/partition (default: skx, use skx-dev for testing)
@@ -48,7 +48,7 @@ usage() {
     echo "Usage: bash scripts/generate_traces.sh -b <benchmark> [options]"
     echo ""
     echo "Required:"
-    echo "  -b BENCHMARK    benchmark name (feedsim, taobench, django)"
+    echo "  -b BENCHMARK    benchmark name (feedsim, taobench, django, tinymlperf_ic, tinymlperf_kws, tinymlperf_ad)"
     echo ""
     echo "Optional:"
     echo "  -q QUEUE        SLURM queue (default: skx, use skx-dev for testing)"
@@ -85,8 +85,8 @@ if [ -z "${BENCHMARK}" ]; then
 fi
 
 case "${BENCHMARK}" in
-    feedsim|taobench|django) ;;
-    *) echo "ERROR: BENCHMARK must be feedsim, taobench, or django. Got: ${BENCHMARK}"; exit 1 ;;
+    feedsim|taobench|django|tinymlperf_ic|tinymlperf_kws|tinymlperf_ad) ;;
+    *) echo "ERROR: BENCHMARK must be feedsim, taobench, django, tinymlperf_ic, tinymlperf_kws, or tinymlperf_ad. Got: ${BENCHMARK}"; exit 1 ;;
 esac
 
 # ============================================================

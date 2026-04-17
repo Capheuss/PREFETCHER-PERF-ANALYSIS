@@ -102,11 +102,21 @@ rm -f "${VECTORS_DIR}/simpoints/${BENCHMARK}.T.0.simpoints"
 rm -f "${VECTORS_DIR}/weights/${BENCHMARK}.T.0.weights"
 echo "Cleared stale BBV/simpoint files."
 
-bash "scripts/run/run_${BENCHMARK}_trace.sh" \
-    --mode bbv \
-    --interval "${INTERVAL}" \
-    --warmup "${WARMUP}" \
-    --bbv-duration "${BBV_DURATION}"
+case "${BENCHMARK}" in
+    tinymlperf_ic|tinymlperf_kws|tinymlperf_ad)
+        bash "scripts/run/run_tinymlperf_trace.sh" \
+            --mode bbv \
+            --benchmark "${BENCHMARK}" \
+            --interval "${INTERVAL}"
+        ;;
+    *)
+        bash "scripts/run/run_${BENCHMARK}_trace.sh" \
+            --mode bbv \
+            --interval "${INTERVAL}" \
+            --warmup "${WARMUP}" \
+            --bbv-duration "${BBV_DURATION}"
+        ;;
+esac
 
 if ! [ -f "${VECTORS_DIR}/BBVs/${BENCHMARK}.T.0.bb" ]; then
     echo "ERROR: BBV file not generated: ${VECTORS_DIR}/BBVs/${BENCHMARK}.T.0.bb"
@@ -146,18 +156,38 @@ echo ""
 echo "[Step 3/3] Generating ChampSim traces..."
 echo "Started: $(date)"
 
-bash "scripts/run/run_${BENCHMARK}_trace.sh" \
-    --mode trace \
-    --interval "${INTERVAL}" \
-    --trace-len "${TRACE_LEN}" \
-    --warmup "${WARMUP}"
+case "${BENCHMARK}" in
+    tinymlperf_ic|tinymlperf_kws|tinymlperf_ad)
+        bash "scripts/run/run_tinymlperf_trace.sh" \
+            --mode trace \
+            --benchmark "${BENCHMARK}" \
+            --interval "${INTERVAL}" \
+            --trace-len "${TRACE_LEN}"
+        ;;
+    *)
+        bash "scripts/run/run_${BENCHMARK}_trace.sh" \
+            --mode trace \
+            --interval "${INTERVAL}" \
+            --trace-len "${TRACE_LEN}" \
+            --warmup "${WARMUP}"
+        ;;
+esac
 
 echo ""
 echo "============================================"
 echo "  Trace generation complete!"
 echo "  Finished:  $(date)"
-echo "  Traces:    ${DCPERF_TRACES_DIR}/${BENCHMARK}/"
-ls -lh "${DCPERF_TRACES_DIR}/${BENCHMARK}/"
+case "${BENCHMARK}" in
+    tinymlperf_ic|tinymlperf_kws|tinymlperf_ad)
+        BENCH_SHORT="${BENCHMARK#tinymlperf_}"
+        echo "  Traces:    ${REPO_ROOT}/traces/tinymlperf/${BENCH_SHORT}/"
+        ls -lh "${REPO_ROOT}/traces/tinymlperf/${BENCH_SHORT}/"
+        ;;
+    *)
+        echo "  Traces:    ${DCPERF_TRACES_DIR}/${BENCHMARK}/"
+        ls -lh "${DCPERF_TRACES_DIR}/${BENCHMARK}/"
+        ;;
+esac
 echo "============================================"
 
 # ---------------------------------------------------

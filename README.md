@@ -7,8 +7,13 @@
 
 This repository contains the final project for ECE382N (Spring 2026). It uses [ChampSim](https://github.com/Capheuss/ChampSim) as the microarchitecture simulator and [AutoChamp](https://github.com/Capheuss/autochamp) to automate building, launching, and collecting simulation results on TACC Stampede3.
 
-The project pipeline is:
-**DCPerf workload binaries → PIN (BBV collection) → SimPoint (phase analysis) → ChampSim traces → ChampSim simulation**
+The project evaluates prefetcher performance across two workload classes:
+
+- **DCPerf** — datacenter server workloads (Django, FeedSim, TaoBench)
+- **TinyMLPerf** — embedded ML inference workloads (ResNet/IC, DS-CNN/KWS, AutoEncoder/AD)
+
+The full pipeline is:
+**Workload binaries → PIN (BBV collection) → SimPoint (phase analysis) → ChampSim traces → ChampSim simulation**
 
 ```
 ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
@@ -20,14 +25,15 @@ ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
 ├── scripts/                  # Utility and setup scripts
 │   ├── config.sh             # Central tool path configuration (source before running pipeline)
 │   ├── setup_tools.sh        # Builds bbtrace.so, SimPoint, and ChampSim tracer
-│   ├── generate_traces.sh    # Submits trace generation SLURM job
+│   ├── generate_traces.sh    # Submits trace generation SLURM job (DCPerf + TinyMLPerf)
 │   ├── download_spectraces.sh # Submits SPEC trace download SLURM job
 │   ├── add_workloads.sh      # Generates cvp_subset.txt from trace directories
 │   ├── setup_benchmark/      # Benchmark build scripts
 │   │   ├── setup_feedsim.sh
 │   │   ├── setup_taobench.sh
 │   │   ├── setup_django.sh
-│   │   └── installation_patches/  # Patched DCPerf install scripts for Stampede3
+│   │   ├── setup_tinymlperf.sh   # Builds TFLite + tinyml_harness binary
+│   │   └── installation_patches/ # Patched DCPerf install scripts for Stampede3
 │   │       ├── install_feedsim.sh
 │   │       ├── install_tao_bench_x86_64.sh
 │   │       ├── install_django_workload.sh
@@ -35,15 +41,20 @@ ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
 │   ├── run/                  # Benchmark trace collection scripts (BBV + ChampSim)
 │   │   ├── run_feedsim_trace.sh
 │   │   ├── run_taobench_trace.sh
-│   │   └── run_django_trace.sh
-│   └── slurms/               # SLURM job scripts
-│       ├── generate_traces.slurm
-│       └── download_spectraces.slurm
+│   │   ├── run_django_trace.sh
+│   │   └── run_tinymlperf_trace.sh  # Handles ic, kws, and ad via --benchmark flag
+│   ├── slurms/               # SLURM job scripts
+│   │   ├── generate_traces.slurm
+│   │   └── download_spectraces.slurm
+│   └── tinymlperf/           # TinyMLPerf inference harness
+│       ├── tinyml_harness.cpp    # Native TFLite inference harness source
+│       └── tinyml_harness        # Compiled binary (x86-64, AVX-512, Stampede3 SPR)
 ├── vectors/                  # BBV output files for SimPoint (gitignored)
 └── traces/                   # ChampSim trace files (tracked via Git LFS)
     ├── cpu2006/              # SPEC CPU2006 traces
     ├── cpu2017/              # SPEC CPU2017 traces
-    └── dcperf/               # All DCPerf traces (FeedSim, TaoBench, Django)
+    ├── dcperf/               # DCPerf traces (FeedSim, TaoBench, Django)
+    └── tinymlperf/           # TinyMLPerf traces (ic, kws, ad)
 ```
 
 ---
@@ -53,11 +64,11 @@ ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
 - [ChampSim](https://github.com/Capheuss/ChampSim) — included as a submodule
 - [AutoChamp](https://github.com/Capheuss/autochamp) — included as a submodule under ChampSim
 - [DCPerf](https://github.com/facebookresearch/DCPerf) — included as a submodule
-- [MLPerf Training](https://github.com/mlcommons/training) — included as a submodule at `MLPerf/training`
-- [MLPerf Inference](https://github.com/mlcommons/inference) — included as a submodule at `MLPerf/inferencing`
+- [TinyMLPerf](https://github.com/mlcommons/tiny) — included as a submodule at `MLPerf/tiny`
 - Python 3
 - Intel PIN — for BBV collection and trace generation (user-provided)
 - SimPoint 3.2 — for phase analysis (built by `setup_tools.sh`)
+- TensorFlow Lite v2.15.0 — built from source by `setup_tinymlperf.sh`
 - TACC Stampede3 access with a valid allocation (`CCR26004`)
 
 ---
@@ -90,7 +101,7 @@ bash scripts/download_spectraces.sh
 source scripts/slurms/download_spectraces.slurm
 ```
 
-DCPerf traces are generated locally using the trace generation pipeline described in the [Trace Generation Pipeline](#trace-generation-pipeline) section.
+DCPerf and TinyMLPerf traces are generated locally using the trace generation pipeline described in the [Trace Generation Pipeline](#trace-generation-pipeline) section.
 
 ### 3. Configure AutoChamp
 
@@ -154,6 +165,39 @@ The patched scripts in `scripts/setup_benchmark/installation_patches/` adapt DCP
 
 ---
 
+## Building TinyMLPerf Benchmarks (Stampede3)
+
+TinyMLPerf uses a native x86-64 inference harness built on top of TensorFlow Lite. The pre-trained `.tflite` model files are included in the `MLPerf/tiny` submodule — no dataset downloads are required.
+
+### TinyMLPerf Benchmarks
+
+| Benchmark | Model | Input Shape | Access Pattern |
+|-----------|-------|-------------|----------------|
+| `tinymlperf_ic` | ResNet (CIFAR-10) | `[1,32,32,3]` float32 | Dense 2D conv, regular strides |
+| `tinymlperf_kws` | DS-CNN (Speech Commands) | `[1,49,10,1]` float32 | 1D depthwise conv, temporal |
+| `tinymlperf_ad` | AutoEncoder (ToyADMOS) | `[1,640]` float32 | Fully-connected, irregular |
+
+These three benchmarks were selected to provide diverse memory access signatures for prefetcher analysis.
+
+### Setup
+
+```bash
+# Builds TensorFlow Lite v2.15.0 from source (~30 minutes) and compiles the harness
+bash scripts/setup_benchmark/setup_tinymlperf.sh
+```
+
+This script:
+1. Clones TensorFlow v2.15.0 (shallow) to `${REPO_ROOT}/tflite/tensorflow_src` (default; override by setting TFLITE_SRC_DIR before sourcing config.sh)
+2. Configures and builds TFLite as a static library (CPU only, no GPU/NNAPI, single-threaded)
+3. Compiles `scripts/tinymlperf/tinyml_harness` and validates all three benchmarks
+
+**Replication notes:**
+- Requires GCC >= 13, CMake >= 3.16, and GitHub network access from the build node
+- The compiled harness uses AVX-512 instructions (Intel Sapphire Rapids). Running on CPUs without AVX-512 will produce `SIGILL`. Rebuild with `-DRUY_ENABLE_AVX512=OFF` for older hardware.
+- A pre-compiled binary is included at `scripts/tinymlperf/tinyml_harness` for use on Stampede3 SPR nodes with `module load gcc/13.2.0` — it will not be portable to other systems without rebuilding.
+
+---
+
 ## Trace Generation Tool Setup
 
 Three tools are required for the full PIN → SimPoint → ChampSim pipeline.
@@ -194,61 +238,75 @@ This builds:
 
 ## Trace Generation Pipeline
 
-Once tools are built and `config.sh` has been sourced, the full pipeline runs as a single SLURM job submission.
+Once tools are built and `config.sh` has been sourced, the full pipeline runs as a single SLURM job submission for all benchmarks — both DCPerf and TinyMLPerf use the same entry point.
 
 ### How the Pipeline Works
 
-Each benchmark server is started normally without PIN and allowed to fully initialize (Cassandra connected, workers spawned, steady state reached). PIN is then attached to the server worker process via `-pid` after a warmup period. This ensures:
+**DCPerf benchmarks** (Django, FeedSim, TaoBench) are long-running servers. Each server is started normally without PIN and allowed to fully initialize (Cassandra connected, workers spawned, steady state reached). PIN is then attached to the server worker process via `-pid` after a warmup period. This ensures:
 
 - No startup/initialization behavior is captured in traces
 - Cassandra/memcached connections succeed at normal speed before PIN overhead begins
 - BBV and trace collections use identical conditions (1 worker, warm server, PIN attached post-init)
 
-The `champsim_tracer.so` implements **single-pass multi-simpoint tracing** — it reads the SimPoint output at startup, sorts windows by skip offset, and advances through the instruction stream in a single pass. `PIN_ExitApplication(0)` is called after the last window completes.
+**TinyMLPerf benchmarks** (ic, kws, ad) are run-to-completion inference jobs. PIN wraps the `tinyml_harness` binary from the start — there is no server, no client, and no warmup phase needed. The harness is explicitly single-threaded (`SetNumThreads(1)`, no delegates) so `champsim_tracer`'s global atomic `instrCount` produces correct per-simpoint instruction counts.
+
+The `champsim_tracer.so` implements **single-pass multi-simpoint tracing** for both workload types — it reads the SimPoint output at startup, sorts windows by skip offset, and advances through the instruction stream in a single pass. `PIN_ExitApplication(0)` is called after the last window completes.
 
 ### Running the Full Pipeline (SLURM)
 
-Submit a trace generation job for a benchmark:
+Submit a trace generation job for any benchmark:
 
 ```bash
 source scripts/config.sh
+
+# DCPerf
 bash scripts/generate_traces.sh -b feedsim
 bash scripts/generate_traces.sh -b django
+bash scripts/generate_traces.sh -b taobench
+
+# TinyMLPerf
+bash scripts/generate_traces.sh -b tinymlperf_ic
+bash scripts/generate_traces.sh -b tinymlperf_kws
+bash scripts/generate_traces.sh -b tinymlperf_ad
 ```
 
-This submits `scripts/slurms/generate_traces.slurm` which executes all three steps:
+All benchmarks go through the same `generate_traces.slurm` which executes all three steps:
 
-1. **BBV collection** — server started normally, PIN bbtrace attached after warmup, BBVs written to `vectors/BBVs/<benchmark>.T.0.bb`
+1. **BBV collection** — PIN bbtrace collects basic block vectors, written to `vectors/BBVs/<benchmark>.T.0.bb`
 2. **SimPoint analysis** — SimPoint clusters the BBV data, output to `vectors/simpoints/` and `vectors/weights/`
-3. **ChampSim trace generation** — server started normally, PIN champsim_tracer attached after warmup, all simpoints captured in a single pass, compressed to `traces/dcperf/<benchmark>/`
+3. **ChampSim trace generation** — PIN champsim_tracer captures all simpoints in a single pass, compressed to `traces/dcperf/<benchmark>/` or `traces/tinymlperf/<bench>/`
 
 Optional flags:
 ```bash
 bash scripts/generate_traces.sh \
-    -b django \
+    -b tinymlperf_ic \
     -q spr \              # SLURM queue (default: spr)
     -i 200000000 \        # BBV interval size (default: 200M)
     -t 250000000 \        # instructions to trace per simpoint (default: 250M)
-    -w 60 \               # warmup seconds before attaching PIN (default: 60)
-    -k 5 \                # max SimPoint clusters (default: 5)
-    -d 9000               # BBV collection duration in seconds (default: 600)
+    -k 3 \                # max SimPoint clusters (default: 3)
+    -w 60 \               # warmup seconds, DCPerf only (default: 60)
+    -d 9000               # BBV collection duration, DCPerf only (default: 9000)
 ```
 
 Monitor the job:
 ```bash
 squeue -j <job_id>
-tail -f job_files/trace_django_<job_id>.o
+tail -f job_files/trace_tinymlperf_ic_<job_id>.o
 ```
 
 ### Running Steps Manually
 
 **Step 1 — Collect BBVs:**
 ```bash
+# DCPerf
 bash scripts/run/run_feedsim_trace.sh --mode bbv --bbv-duration 9000
-bash scripts/run/run_django_trace.sh --mode bbv --bbv-duration 9000
-```
+bash scripts/run/run_django_trace.sh  --mode bbv --bbv-duration 9000
 
-Longer BBV collection produces more intervals for better SimPoint clustering.
+# TinyMLPerf
+bash scripts/run/run_tinymlperf_trace.sh --mode bbv --benchmark tinymlperf_ic
+bash scripts/run/run_tinymlperf_trace.sh --mode bbv --benchmark tinymlperf_kws
+bash scripts/run/run_tinymlperf_trace.sh --mode bbv --benchmark tinymlperf_ad
+```
 
 **Step 2 — Run SimPoint:**
 ```bash
@@ -256,13 +314,19 @@ ${SIMPOINT} \
     -loadFVFile ${VECTORS_DIR}/BBVs/<benchmark>.T.0.bb \
     -saveSimpoints ${VECTORS_DIR}/simpoints/<benchmark>.T.0.simpoints \
     -saveSimpointWeights ${VECTORS_DIR}/weights/<benchmark>.T.0.weights \
-    -maxK 5
+    -maxK 3
 ```
 
 **Step 3 — Generate traces:**
 ```bash
+# DCPerf
 bash scripts/run/run_feedsim_trace.sh --mode trace
-bash scripts/run/run_django_trace.sh --mode trace
+bash scripts/run/run_django_trace.sh  --mode trace
+
+# TinyMLPerf
+bash scripts/run/run_tinymlperf_trace.sh --mode trace --benchmark tinymlperf_ic
+bash scripts/run/run_tinymlperf_trace.sh --mode trace --benchmark tinymlperf_kws
+bash scripts/run/run_tinymlperf_trace.sh --mode trace --benchmark tinymlperf_ad
 ```
 
 ### Vectors Directory Structure
@@ -271,13 +335,22 @@ bash scripts/run/run_django_trace.sh --mode trace
 vectors/
 ├── BBVs/
 │   ├── feedsim.T.0.bb
-│   └── django.T.0.bb
+│   ├── django.T.0.bb
+│   ├── tinymlperf_ic.T.0.bb
+│   ├── tinymlperf_kws.T.0.bb
+│   └── tinymlperf_ad.T.0.bb
 ├── simpoints/
 │   ├── feedsim.T.0.simpoints
-│   └── django.T.0.simpoints
+│   ├── django.T.0.simpoints
+│   ├── tinymlperf_ic.T.0.simpoints
+│   ├── tinymlperf_kws.T.0.simpoints
+│   └── tinymlperf_ad.T.0.simpoints
 └── weights/
     ├── feedsim.T.0.weights
-    └── django.T.0.weights
+    ├── django.T.0.weights
+    ├── tinymlperf_ic.T.0.weights
+    ├── tinymlperf_kws.T.0.weights
+    └── tinymlperf_ad.T.0.weights
 ```
 
 ---
@@ -297,10 +370,13 @@ results/
 
 ## Notes
 
-- **Traces not stored in this repo:** SPEC traces are downloaded via `bash scripts/download_spectraces.sh`. DCPerf traces are generated via the pipeline and stored in `traces/dcperf/<benchmark>/`.
+- **Traces not stored in this repo:** SPEC traces are downloaded via `bash scripts/download_spectraces.sh`. DCPerf and TinyMLPerf traces are generated via the pipeline and stored in `traces/dcperf/<benchmark>/` and `traces/tinymlperf/<bench>/` respectively.
 - **`vectors/` is gitignored:** BBV output files can be very large. They are only needed as intermediate files for SimPoint and can be deleted afterwards.
 - **`benchmarks_data/` is gitignored:** Contains Django runtime data (Cassandra, Java 8, memcached). Created automatically by `setup_django.sh`.
 - **`bbv_tracer/` pre-compiled for x86_64:** The compiled `obj-intel64/bbtrace.so` targets Stampede3 SKX nodes. Rebuild with `bash scripts/setup_tools.sh` for other architectures.
+- **TinyMLPerf harness binary:** `scripts/tinymlperf/tinyml_harness` is compiled for Stampede3 SPR nodes (AVX-512, GCC 13). It will not run on CPUs without AVX-512. Rebuild with `bash scripts/setup_benchmark/setup_tinymlperf.sh` for other systems.
+- **TFLite build artifacts** are at `${REPO_ROOT}/tflite/` by default (gitignored). Override by setting `TFLITE_SRC_DIR` and `TFLITE_BUILD_DIR` before sourcing `config.sh` — for example if you want the build on a scratch filesystem to avoid filling your repo's allocation.
 - **`scripts/config.sh` must be sourced:** Always run `source scripts/config.sh` before executing any trace generation commands. Use `git update-index --skip-worktree scripts/config.sh` to prevent local path edits from being tracked.
 - **DCPerf submodule modifications:** The setup scripts modify install scripts inside the DCPerf submodule. These changes are intentionally ignored via `.gitmodules` (`ignore = dirty`).
 - **Build artifacts on Stampede3:** Full DCPerf build artifacts are at `${REPO_ROOT}/DCPerf/benchmarks/`.
+- **MLPerf submodule:** The old `MLPerf/inference` and `MLPerf/training` submodules were replaced with `MLPerf/tiny` (mlcommons/tiny). The `.tflite` model files for all three TinyMLPerf benchmarks are included in the submodule under `MLPerf/tiny/benchmark/training/`.
