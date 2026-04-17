@@ -5,9 +5,6 @@
 [submodule "ChampSim"]
 	path = ChampSim
 	url = https://github.com/Capheuss/ChampSim.git
-[submodule "MLPerf/inference"]
-	path = MLPerf/inference
-	url = https://github.com/mlcommons/inference.git
 [submodule "MLPerf/tiny"]
 	path = MLPerf/tiny
 	url = https://github.com/mlcommons/tiny.git
