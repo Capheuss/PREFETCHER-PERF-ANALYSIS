@@ -69,16 +69,16 @@ TINY_MODELS="${REPO_ROOT}/MLPerf/tiny/benchmark/training"
 case "${BENCH}" in
     ic)
         MODEL="${TINY_MODELS}/image_classification/trained_models/pretrainedResnet.tflite"
-        [ -z "${ITERATIONS}" ] && ITERATIONS=20000
+        [ -z "${ITERATIONS}" ] && ITERATIONS=5000
         ;;
     kws)
         MODEL="${TINY_MODELS}/keyword_spotting/trained_models/kws_ref_model_float32.tflite"
-        [ -z "${ITERATIONS}" ] && ITERATIONS=20000
+        [ -z "${ITERATIONS}" ] && ITERATIONS=10000
         ;;
     ad)
         # AD runs ~40K iter/s — needs more iterations to generate sufficient BBV intervals
         MODEL="${TINY_MODELS}/anomaly_detection/trained_models/ad01_fp32.tflite"
-        [ -z "${ITERATIONS}" ] && ITERATIONS=20000
+        [ -z "${ITERATIONS}" ] && ITERATIONS=1000000
         ;;
     *)
         echo "ERROR: Unknown benchmark '${BENCHMARK_FULL}'."
