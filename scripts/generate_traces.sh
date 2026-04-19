@@ -38,7 +38,7 @@ INTERVAL=200000000
 TRACE_LEN=250000000
 WARMUP=60
 MAXK=3
-BBV_DURATION=5400
+BBV_DURATION=9000
 LOCAL=false
 
 # ============================================================

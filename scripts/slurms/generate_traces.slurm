@@ -20,7 +20,7 @@
 
 #SBATCH -N 1                                    # Total # of nodes
 #SBATCH -n 1                                    # Total # of mpi tasks
-#SBATCH -t 12:00:00                              # Max Runtime
+#SBATCH -t 15:00:00                              # Max Runtime
 #SBATCH --mail-type=all                         # Email at begin, end, and fail
 #SBATCH -A CCR26004                             # Allocation name
 
