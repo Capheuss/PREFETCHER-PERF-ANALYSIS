@@ -14,35 +14,41 @@ Environment:
 Directory layout:
     $REPO_ROOT/results/<date>/<run>_cores/<run>/<suite>/<bench>/
         <trace_stem>_bin:<prefetcher>.o<jobid>
-
     $REPO_ROOT/vectors/weights/<suite>_<bench>.T.0.weights
     $REPO_ROOT/vectors/simpoints/<suite>_<bench>.T.0.simpoints
 
-How trace names map to simpoint intervals
------------------------------------------
-ChampSim trace names encode the *start instruction* in millions:
+Trace-name to simpoint-interval mapping
+----------------------------------------
+Trace names encode start instruction in millions:
     tinymlperf_ad0M       -> slice starts at instruction 0
-    tinymlperf_ad112400M  -> slice starts at instruction 112,400,000,000
+    tinymlperf_ad112400M  -> slice starts at instruction 112,400 M
 
 The .simpoints file stores interval *indices* (0-based integers):
     562  0   <- interval index 562, cluster 0
     0    1   <- interval index 0,   cluster 1
 
-Relationship:  trace_M_number = interval_index x sim_instructions_M_per_interval
-               e.g.  112400   = 562           x 200
+So:  trace_M = interval_index x sim_M_stride
+     e.g. 112400 = 562 x 200
 
-The script automatically infers the stride (200M in the above case) by
-dividing each non-zero trace_M by each non-zero interval index and taking
-the mode.  This is robust to any slice size ChampSim was configured with.
+The stride is inferred automatically from the data.
 
-Output columns:
-    date, run, suite, benchmark, simpoint, trace_start_M, weight, prefetcher,
-    ipc, cycles, instructions,
-    <cache>_pf_requested, <cache>_pf_issued,
-    <cache>_pf_useful, <cache>_pf_useless, <cache>_pf_total
+Raw output columns (per simpoint row)
+--------------------------------------
+  date, run, suite, benchmark, simpoint, trace_start_M, weight, prefetcher
+  ipc, cycles, instructions
+  <cache>_demand_load, <cache>_demand_miss          <- demand traffic
+  <cache>_pf_requested, <cache>_pf_issued           <- prefetch volume
+  <cache>_pf_useful, <cache>_pf_useless, <cache>_pf_total
 
-A "weighted" summary row (simpoint == "weighted") is appended per
-bench/prefetcher pair combining all simpoints by their weights.
+Derived metrics (computed after weighted aggregation, on weighted rows only)
+-----------------------------------------------------------------------------
+  speedup                    IPC / IPC_none
+  <cache>_pf_accuracy        useful / (useful + useless)   [0-1]
+  <cache>_pf_coverage        useful / (baseline_miss + useful)  [0-1]
+  <cache>_pf_bw_overhead     issued / demand_load   [ratio]
+  <cache>_miss_reduction     1 - (miss_with_pf / miss_none)  [0-1]
+
+  "baseline" for coverage/miss_reduction is always the 'none' prefetcher.
 """
 
 import argparse
@@ -58,13 +64,12 @@ import pandas as pd
 
 
 # ---------------------------------------------------------------------------
-# Defaults / constants
+# Constants
 # ---------------------------------------------------------------------------
 
-DEFAULT_CACHES = ["L1D", "L2C", "LLC"]
-DEFAULT_SIM_M_STRIDE = 200  # fallback: 200 M instructions per simpoint interval
+DEFAULT_CACHES    = ["L1D", "L2C", "LLC"]
+DEFAULT_SIM_M_STRIDE = 200
 
-# Map from user-facing cache name -> key used in ChampSim JSON output
 CACHE_KEY_MAP = {
     "L1D":  "cpu0_L1D",
     "L1I":  "cpu0_L1I",
@@ -74,6 +79,9 @@ CACHE_KEY_MAP = {
     "DTLB": "cpu0_DTLB",
     "ITLB": "cpu0_ITLB",
 }
+
+# Prefetcher name used as the no-prefetch baseline for derived metrics
+BASELINE_PREFETCHER = "none"
 
 
 # ---------------------------------------------------------------------------
@@ -90,14 +98,11 @@ def find_repo_root() -> Path:
         "ECE382N-FINAL-Project-SP26-cmr4983-gwl459"
     )
 
-
 def results_dir(repo: Path, date: str, run: int) -> Path:
-    return repo / "results" / date / f"1_cores" / str(run)
-
+    return repo / "results" / date / f"{run}_cores" / str(run)
 
 def weights_path(repo: Path, suite: str, bench: str) -> Path:
     return repo / "vectors" / "weights" / f"{suite}_{bench}.T.0.weights"
-
 
 def simpoints_path(repo: Path, suite: str, bench: str) -> Path:
     return repo / "vectors" / "simpoints" / f"{suite}_{bench}.T.0.simpoints"
@@ -107,18 +112,12 @@ def simpoints_path(repo: Path, suite: str, bench: str) -> Path:
 # SimPoint stride inference
 # ---------------------------------------------------------------------------
 
-def _infer_sim_M_stride(trace_M_values: set[int], known_interval_indices: set[int]) -> int:
+def _infer_sim_M_stride(trace_M_values: set, known_interval_indices: set) -> int:
     """
-    Infer the number of millions of instructions represented by each
-    simpoint interval slot.
-
-    For every pair (trace_M, interval_index) where both are non-zero and
-    trace_M is divisible by interval_index, compute stride = trace_M / idx.
-    Return the most common stride across all such pairs.
-
-    Example:
-        trace_M_values={0, 112400}, known_interval_indices={0, 562}
-        -> 112400 / 562 = 200  => stride = 200
+    Infer stride: trace_M = interval_index x stride.
+    Try all (trace_M, interval_index) pairs where both are non-zero and
+    trace_M % interval_index == 0; return the mode of trace_M // interval_index.
+    Falls back to GCD of trace_M values, then to DEFAULT_SIM_M_STRIDE.
     """
     strides = []
     for m in trace_M_values:
@@ -129,11 +128,9 @@ def _infer_sim_M_stride(trace_M_values: set[int], known_interval_indices: set[in
                 continue
             if m % idx == 0:
                 strides.append(m // idx)
-
     if strides:
         return Counter(strides).most_common(1)[0][0]
 
-    # Fallback 1: GCD of non-zero trace M values
     nonzero_M = [m for m in trace_M_values if m > 0]
     if nonzero_M:
         g = nonzero_M[0]
@@ -142,7 +139,6 @@ def _infer_sim_M_stride(trace_M_values: set[int], known_interval_indices: set[in
         if g > 0:
             return g
 
-    # Fallback 2: hardcoded default
     return DEFAULT_SIM_M_STRIDE
 
 
@@ -150,9 +146,8 @@ def _infer_sim_M_stride(trace_M_values: set[int], known_interval_indices: set[in
 # File parsers
 # ---------------------------------------------------------------------------
 
-def parse_weights(path: Path) -> dict[int, float]:
-    """Return {cluster_id: weight} from a .weights file."""
-    weights: dict[int, float] = {}
+def parse_weights(path: Path) -> dict:
+    weights = {}
     with open(path) as f:
         for line in f:
             line = line.strip()
@@ -163,9 +158,8 @@ def parse_weights(path: Path) -> dict[int, float]:
     return weights
 
 
-def parse_simpoints(path: Path) -> dict[int, int]:
-    """Return {cluster_id: interval_index} from a .simpoints file."""
-    simpoints: dict[int, int] = {}
+def parse_simpoints(path: Path) -> dict:
+    simpoints = {}
     with open(path) as f:
         for line in f:
             line = line.strip()
@@ -177,13 +171,12 @@ def parse_simpoints(path: Path) -> dict[int, int]:
     return simpoints
 
 
-def extract_json_blob(text: str) -> list | None:
+def extract_json_blob(text: str):
     """
-    ChampSim appends a JSON array at the end of its output.
-
-    We scan ALL '[{' positions and try each from right-to-left until one
-    parses as a non-empty list.  This avoids confusing the inner 'cores'
-    array (which also starts with '[{') with the outer simulation array.
+    ChampSim appends a JSON array at the end of output. Scan all '[{'
+    positions right-to-left and return the first that parses as a non-empty
+    list. This avoids confusing inner arrays (e.g. 'cores') with the outer
+    simulation array.
     """
     candidates = []
     pos = 0
@@ -209,10 +202,32 @@ def extract_json_blob(text: str) -> list | None:
     return None
 
 
-def parse_champsim_output(filepath: Path, caches: list[str]) -> dict | None:
+def _sum_hits_misses(access_dict: dict) -> tuple:
     """
-    Parse a ChampSim .o<jobid> output file.
+    Sum hit/miss counts across all access types (LOAD, RFO, PREFETCH, etc.)
+    for a single cache level's JSON dict.
+    Returns (total_demand_load_accesses, total_demand_load_misses).
+    We count only LOAD type for demand traffic (excludes prefetch re-fetches).
+    """
+    load  = access_dict.get("LOAD", {})
+    hits  = sum(load.get("hit",  [0]))
+    misses = sum(load.get("miss", [0]))
+    return hits + misses, misses
+
+
+def parse_champsim_output(filepath: Path, caches: list) -> dict:
+    """
+    Parse a ChampSim .o<jobid> file.
     Returns a flat metrics dict, or None on failure.
+
+    Raw fields extracted per cache level:
+        <prefix>_demand_load   - total demand load accesses (hits + misses)
+        <prefix>_demand_miss   - demand load misses
+        <prefix>_pf_requested  - prefetches requested by prefetcher
+        <prefix>_pf_issued     - prefetches actually issued into cache
+        <prefix>_pf_useful     - prefetches that were used before eviction
+        <prefix>_pf_useless    - prefetches evicted before use
+        <prefix>_pf_total      - useful + useless
     """
     try:
         text = filepath.read_text(errors="replace")
@@ -225,9 +240,8 @@ def parse_champsim_output(filepath: Path, caches: list[str]) -> dict | None:
         print(f"  [WARN] No JSON blob found in {filepath}", file=sys.stderr)
         return None
 
-    sim = blob[0]
-    roi = sim.get("roi", sim)  # some ChampSim versions nest stats under "roi"
-
+    sim  = blob[0]
+    roi  = sim.get("roi", sim)
     cores = roi.get("cores", [])
     if not cores:
         print(f"  [WARN] No core data in {filepath}", file=sys.stderr)
@@ -238,7 +252,7 @@ def parse_champsim_output(filepath: Path, caches: list[str]) -> dict | None:
     cycles       = core.get("cycles", 1)
     ipc          = instructions / cycles if cycles else 0.0
 
-    record: dict = {
+    record = {
         "ipc":          ipc,
         "cycles":       cycles,
         "instructions": instructions,
@@ -248,11 +262,16 @@ def parse_champsim_output(filepath: Path, caches: list[str]) -> dict | None:
         json_key   = CACHE_KEY_MAP.get(cache_name, cache_name)
         cache_data = roi.get(json_key, {})
         prefix     = cache_name.lower()
-        record[f"{prefix}_pf_requested"] = cache_data.get("prefetch requested", 0)
-        record[f"{prefix}_pf_issued"]    = cache_data.get("prefetch issued",    0)
-        record[f"{prefix}_pf_useful"]    = cache_data.get("useful prefetch",    0)
-        record[f"{prefix}_pf_useless"]   = cache_data.get("useless prefetch",   0)
-        record[f"{prefix}_pf_total"]     = (
+
+        demand_load, demand_miss = _sum_hits_misses(cache_data)
+
+        record[f"{prefix}_demand_load"]    = demand_load
+        record[f"{prefix}_demand_miss"]    = demand_miss
+        record[f"{prefix}_pf_requested"]   = cache_data.get("prefetch requested", 0)
+        record[f"{prefix}_pf_issued"]      = cache_data.get("prefetch issued",    0)
+        record[f"{prefix}_pf_useful"]      = cache_data.get("useful prefetch",    0)
+        record[f"{prefix}_pf_useless"]     = cache_data.get("useless prefetch",   0)
+        record[f"{prefix}_pf_total"]       = (
             record[f"{prefix}_pf_useful"] + record[f"{prefix}_pf_useless"]
         )
 
@@ -263,19 +282,13 @@ def parse_champsim_output(filepath: Path, caches: list[str]) -> dict | None:
 # Filename parsing
 # ---------------------------------------------------------------------------
 
-# Matches filenames like:
-#   tinymlperf_ad0M.champsimtrace.xz_bin:champsim_berti.o3040440
-#   tinymlperf_ad112400M.champsimtrace.xz_bin:champsim_none.o3040511
 RESULT_FILE_RE = re.compile(
     r"^(?P<trace>.+?)_bin[:\-](?P<prefetcher>champsim_[^.]+)\.o\d+$"
 )
-
-# Extracts the M-number from a trace stem, e.g. tinymlperf_ad112400M -> 112400
 TRACE_M_RE = re.compile(r"(\d+)M(?:\.champsimtrace)?")
 
 
-def parse_result_filename(name: str) -> tuple[str, str] | None:
-    """Return (trace_stem, prefetcher_string) or None."""
+def parse_result_filename(name: str):
     m = RESULT_FILE_RE.match(name)
     if not m:
         return None
@@ -283,20 +296,144 @@ def parse_result_filename(name: str) -> tuple[str, str] | None:
 
 
 def prefetcher_short(prefetcher: str) -> str:
-    """champsim_berti -> berti"""
     return prefetcher.replace("champsim_", "")
+
+
+# ---------------------------------------------------------------------------
+# Derived metrics
+# ---------------------------------------------------------------------------
+
+def _safe_div(numerator, denominator):
+    """Return numerator/denominator, or NaN if denominator is 0 or NaN."""
+    try:
+        if denominator == 0 or pd.isna(denominator):
+            return float("nan")
+        return numerator / denominator
+    except Exception:
+        return float("nan")
+
+
+def compute_derived_metrics(df: pd.DataFrame, caches: list, baseline: str = BASELINE_PREFETCHER) -> pd.DataFrame:
+    """
+    Add derived metrics to the weighted-rows section of df.
+
+    Operates only on rows where simpoint == 'weighted'.  Raw simpoint rows
+    are left unchanged (derived metrics don't make sense per-slice).
+
+    Metrics added
+    -------------
+    speedup
+        IPC relative to the 'none' baseline for the same suite/benchmark.
+        speedup > 1 means the prefetcher is faster.
+
+    Per cache level:
+    <cache>_pf_accuracy
+        useful / (useful + useless)
+        How precise the prefetcher is: 1.0 = every prefetch was used.
+
+    <cache>_pf_coverage
+        useful / (none_demand_miss + useful)
+        What fraction of the 'none' baseline misses were eliminated.
+        1.0 = all misses covered; 0.0 = no benefit.
+        NOTE: uses none-run demand_miss as the opportunity denominator,
+        which is the standard definition. Results > 1.0 are possible if
+        the prefetcher also causes speculative re-fetches that show as
+        demand misses in the none run but aren't in the prefetcher run;
+        this is rare in practice.
+
+    <cache>_pf_bw_overhead
+        issued / demand_load
+        Prefetch bandwidth as a fraction of demand bandwidth at that level.
+        0.0 = no extra traffic; 1.0 = doubled the traffic.
+
+    <cache>_miss_reduction
+        1 - (demand_miss_with_pf / demand_miss_none)
+        Fraction of misses eliminated vs the none baseline.
+        1.0 = all misses gone; 0.0 = no change; negative = more misses.
+    """
+    weighted = df["simpoint"] == "weighted"
+
+    # Pull out the none baseline rows for joining
+    none_mask = weighted & (df["prefetcher"] == baseline)
+    baseline  = df[none_mask].set_index(["suite", "benchmark"])
+
+    if baseline.empty:
+        print(
+            f"  [INFO] No '{baseline}' prefetcher found; "
+            "speedup, coverage, and miss_reduction will be NaN.",
+            file=sys.stderr,
+        )
+
+    # --- speedup ---
+    if not baseline.empty:
+        ipc_none = baseline["ipc"].rename("_ipc_none")
+        df = df.join(ipc_none, on=["suite", "benchmark"])
+        df.loc[weighted, "speedup"] = df.loc[weighted, "ipc"] / df.loc[weighted, "_ipc_none"]
+        df.drop(columns=["_ipc_none"], inplace=True)
+    else:
+        df["speedup"] = float("nan")
+
+    # --- per-cache derived metrics ---
+    for cache in caches:
+        p = cache.lower()
+
+        useful_col   = f"{p}_pf_useful"
+        useless_col  = f"{p}_pf_useless"
+        total_col    = f"{p}_pf_total"
+        issued_col   = f"{p}_pf_issued"
+        miss_col     = f"{p}_demand_miss"
+        load_col     = f"{p}_demand_load"
+
+        # Accuracy: useful / (useful + useless)
+        df.loc[weighted, f"{p}_pf_accuracy"] = (
+            df.loc[weighted, useful_col] /
+            df.loc[weighted, total_col].replace(0, float("nan"))
+        )
+
+        # Coverage and miss reduction need the none baseline miss count
+        if not baseline.empty and miss_col in baseline.columns:
+            none_miss = baseline[miss_col].rename("_none_miss")
+            df = df.join(none_miss, on=["suite", "benchmark"])
+
+            # coverage = useful / (none_miss + useful)
+            denom = df.loc[weighted, "_none_miss"] + df.loc[weighted, useful_col]
+            df.loc[weighted, f"{p}_pf_coverage"] = (
+                df.loc[weighted, useful_col] / denom.replace(0, float("nan"))
+            )
+
+            # miss_reduction = 1 - (miss_with_pf / miss_none)
+            df.loc[weighted, f"{p}_miss_reduction"] = 1.0 - (
+                df.loc[weighted, miss_col] /
+                df.loc[weighted, "_none_miss"].replace(0, float("nan"))
+            )
+
+            df.drop(columns=["_none_miss"], inplace=True)
+        else:
+            df[f"{p}_pf_coverage"]   = float("nan")
+            df[f"{p}_miss_reduction"] = float("nan")
+
+        # BW overhead = issued / demand_load
+        if load_col in df.columns:
+            df.loc[weighted, f"{p}_pf_bw_overhead"] = (
+                df.loc[weighted, issued_col] /
+                df.loc[weighted, load_col].replace(0, float("nan"))
+            )
+        else:
+            df[f"{p}_pf_bw_overhead"] = float("nan")
+
+    return df
 
 
 # ---------------------------------------------------------------------------
 # Core collection logic
 # ---------------------------------------------------------------------------
 
-def collect(date: str, run: int, repo: Path, caches: list[str]) -> pd.DataFrame:
+def collect(date: str, run: int, repo: Path, caches: list, baseline: str = BASELINE_PREFETCHER) -> pd.DataFrame:
     base = results_dir(repo, date, run)
     if not base.exists():
         raise FileNotFoundError(f"Results directory not found: {base}")
 
-    rows: list[dict] = []
+    rows = []
 
     for suite_dir in sorted(base.iterdir()):
         if not suite_dir.is_dir():
@@ -308,7 +445,7 @@ def collect(date: str, run: int, repo: Path, caches: list[str]) -> pd.DataFrame:
                 continue
             bench = bench_dir.name
 
-            # ---- Load SimPoint data -----------------------------------------
+            # ---- Load SimPoint weights ---------------------------------------
             w_path  = weights_path(repo, suite, bench)
             sp_path = simpoints_path(repo, suite, bench)
 
@@ -317,18 +454,14 @@ def collect(date: str, run: int, repo: Path, caches: list[str]) -> pd.DataFrame:
                     f"  [WARN] Missing weights/simpoints for {suite}/{bench}",
                     file=sys.stderr,
                 )
-                interval_weight: dict[int, float] = {}
+                interval_weight = {}
             else:
-                weights_map   = parse_weights(w_path)   # cluster -> weight
-                simpoints_map = parse_simpoints(sp_path) # cluster -> interval_index
-
-                # Build interval_index -> weight
+                weights_map   = parse_weights(w_path)
+                simpoints_map = parse_simpoints(sp_path)
                 interval_weight = {
                     interval: weights_map.get(cluster, 0.0)
                     for cluster, interval in simpoints_map.items()
                 }
-
-                # Normalise (weights should already sum to ~1.0)
                 total_w = sum(interval_weight.values())
                 if total_w > 0 and abs(total_w - 1.0) > 1e-4:
                     print(
@@ -336,14 +469,10 @@ def collect(date: str, run: int, repo: Path, caches: list[str]) -> pd.DataFrame:
                         "renormalising",
                         file=sys.stderr,
                     )
-                    interval_weight = {
-                        k: v / total_w for k, v in interval_weight.items()
-                    }
+                    interval_weight = {k: v / total_w for k, v in interval_weight.items()}
 
-            # ---- Pass 1: scan filenames to collect trace M-values -----------
-            # We need ALL M-values before we can infer the stride, so we do
-            # a cheap filename-only scan first.
-            result_files_info: list[tuple[Path, str, str, int]] = []
+            # ---- Pass 1: collect filenames & M-values -----------------------
+            result_files_info = []
             for result_file in sorted(bench_dir.iterdir()):
                 parsed = parse_result_filename(result_file.name)
                 if parsed is None:
@@ -351,32 +480,40 @@ def collect(date: str, run: int, repo: Path, caches: list[str]) -> pd.DataFrame:
                 trace_stem, prefetcher = parsed
                 m_match = TRACE_M_RE.search(trace_stem)
                 trace_M = int(m_match.group(1)) if m_match else 0
-                result_files_info.append(
-                    (result_file, trace_stem, prefetcher, trace_M)
-                )
+                result_files_info.append((result_file, trace_stem, prefetcher, trace_M))
 
             if not result_files_info:
                 continue
 
-            # Infer stride: trace_M_number = interval_index x stride
+            # ---- Infer M-stride ---------------------------------------------
             trace_M_set  = {info[3] for info in result_files_info}
             sim_M_stride = _infer_sim_M_stride(trace_M_set, set(interval_weight.keys()))
 
             print(
                 f"  {suite}/{bench}: {len(result_files_info)} files, "
                 f"stride={sim_M_stride}M, "
-                f"trace_M_values={sorted(trace_M_set)}, "
-                f"interval_indices={sorted(interval_weight.keys())}",
+                f"trace_M={sorted(trace_M_set)}, "
+                f"intervals={sorted(interval_weight.keys())}",
                 file=sys.stderr,
             )
 
-            # ---- Pass 2: parse each result file ------------------------------
-            pref_rows: dict[str, list[dict]] = defaultdict(list)
+            # ---- Pass 2: parse each result file -----------------------------
+            # raw_metric_cols are the ones we weighted-average across simpoints
+            raw_metric_cols = (
+                ["ipc", "cycles", "instructions"]
+                + [
+                    f"{c.lower()}_{s}"
+                    for c in caches
+                    for s in ("demand_load", "demand_miss",
+                              "pf_requested", "pf_issued",
+                              "pf_useful", "pf_useless", "pf_total")
+                ]
+            )
+
+            pref_rows = defaultdict(list)
 
             for result_file, trace_stem, prefetcher, trace_M in result_files_info:
-                # Map start-instruction M-value -> interval index
                 simpoint_idx = (trace_M // sim_M_stride) if sim_M_stride > 0 else trace_M
-
                 metrics = parse_champsim_output(result_file, caches)
                 if metrics is None:
                     continue
@@ -391,7 +528,7 @@ def collect(date: str, run: int, repo: Path, caches: list[str]) -> pd.DataFrame:
                     )
 
                 pf_name = prefetcher_short(prefetcher)
-                row = {
+                rows.append({
                     "date":          date,
                     "run":           run,
                     "suite":         suite,
@@ -401,23 +538,12 @@ def collect(date: str, run: int, repo: Path, caches: list[str]) -> pd.DataFrame:
                     "weight":        weight,
                     "prefetcher":    pf_name,
                     **metrics,
-                }
-                rows.append(row)
+                })
                 pref_rows[pf_name].append(
                     {"simpoint": simpoint_idx, "weight": weight, **metrics}
                 )
 
-            # ---- Weighted aggregate per prefetcher ---------------------------
-            metric_cols = (
-                ["ipc", "cycles", "instructions"]
-                + [
-                    f"{c.lower()}_{s}"
-                    for c in caches
-                    for s in ("pf_requested", "pf_issued",
-                              "pf_useful", "pf_useless", "pf_total")
-                ]
-            )
-
+            # ---- Weighted aggregate per prefetcher --------------------------
             for pref, sp_rows in pref_rows.items():
                 valid = [r for r in sp_rows if r.get("weight") is not None]
                 if not valid:
@@ -426,7 +552,7 @@ def collect(date: str, run: int, repo: Path, caches: list[str]) -> pd.DataFrame:
                 if w_sum == 0:
                     continue
 
-                weighted_row: dict = {
+                weighted_row = {
                     "date":          date,
                     "run":           run,
                     "suite":         suite,
@@ -436,7 +562,7 @@ def collect(date: str, run: int, repo: Path, caches: list[str]) -> pd.DataFrame:
                     "weight":        round(w_sum, 6),
                     "prefetcher":    pref,
                 }
-                for col in metric_cols:
+                for col in raw_metric_cols:
                     if col in valid[0]:
                         weighted_row[col] = (
                             sum(r["weight"] * r[col] for r in valid) / w_sum
@@ -451,44 +577,64 @@ def collect(date: str, run: int, repo: Path, caches: list[str]) -> pd.DataFrame:
 
     df = pd.DataFrame(rows)
 
-    # Reorder: metadata first, then metrics
-    meta_cols   = ["date", "run", "suite", "benchmark", "simpoint",
-                   "trace_start_M", "weight", "prefetcher"]
-    metric_cols = [c for c in df.columns if c not in meta_cols]
-    return df[meta_cols + metric_cols]
+    # ---- Compute derived metrics on weighted rows ---------------------------
+    df = compute_derived_metrics(df, caches, baseline)
+
+    # ---- Column ordering ----------------------------------------------------
+    meta_cols = ["date", "run", "suite", "benchmark", "simpoint",
+                 "trace_start_M", "weight", "prefetcher"]
+    # Group raw and derived columns by cache level for readability
+    ordered_metric_cols = ["ipc", "cycles", "instructions", "speedup"]
+    for c in caches:
+        p = c.lower()
+        ordered_metric_cols += [
+            f"{p}_demand_load",    f"{p}_demand_miss",
+            f"{p}_pf_requested",   f"{p}_pf_issued",
+            f"{p}_pf_useful",      f"{p}_pf_useless",   f"{p}_pf_total",
+            f"{p}_pf_accuracy",    f"{p}_pf_coverage",
+            f"{p}_pf_bw_overhead", f"{p}_miss_reduction",
+        ]
+    # Any remaining columns not explicitly ordered go at the end
+    extra = [c for c in df.columns if c not in meta_cols + ordered_metric_cols]
+    final_cols = meta_cols + [c for c in ordered_metric_cols if c in df.columns] + extra
+
+    return df[final_cols]
 
 
 # ---------------------------------------------------------------------------
 # Display helpers
 # ---------------------------------------------------------------------------
 
-def print_summary_table(df: pd.DataFrame, caches: list[str]) -> None:
+def print_summary_table(df: pd.DataFrame, caches: list) -> None:
     weighted = df[df["simpoint"] == "weighted"].copy()
     if weighted.empty:
         print("No weighted results to display.")
         return
 
-    print("\n" + "=" * 70)
-    print("WEIGHTED IPC BY PREFETCHER x BENCHMARK")
-    print("=" * 70)
-    ipc_pivot = weighted.pivot_table(
-        index=["suite", "benchmark"], columns="prefetcher", values="ipc"
-    )
-    print(ipc_pivot.round(4).to_string())
+    def pivot_print(title, col, fmt=".4f"):
+        if col not in weighted.columns:
+            return
+        print(f"\n{'=' * 72}")
+        print(title)
+        print("=" * 72)
+        tbl = weighted.pivot_table(
+            index=["suite", "benchmark"], columns="prefetcher", values=col
+        )
+        print(tbl.round(4).to_string())
+
+    pivot_print("IPC  (weighted)", "ipc")
+    pivot_print("SPEEDUP over none baseline  (weighted)", "speedup")
 
     for cache in caches:
-        prefix = cache.lower()
-        cols   = [f"{prefix}_pf_requested", f"{prefix}_pf_issued",
-                  f"{prefix}_pf_useful",    f"{prefix}_pf_useless"]
-        avail  = [c for c in cols if c in weighted.columns]
-        if not avail:
-            continue
-        print(f"\n{'=' * 70}")
-        print(f"{cache} PREFETCH STATS (weighted averages)")
-        print("=" * 70)
-        print(
-            weighted[["suite", "benchmark", "prefetcher"] + avail].to_string(index=False)
-        )
+        p = cache.lower()
+        pivot_print(f"{cache}  accuracy  = useful / (useful+useless)",
+                    f"{p}_pf_accuracy")
+        pivot_print(f"{cache}  coverage  = useful / (none_miss + useful)",
+                    f"{p}_pf_coverage")
+        pivot_print(f"{cache}  miss reduction  vs none baseline",
+                    f"{p}_miss_reduction")
+        pivot_print(f"{cache}  BW overhead  = issued / demand_load",
+                    f"{p}_pf_bw_overhead")
 
 
 # ---------------------------------------------------------------------------
@@ -499,35 +645,24 @@ def main():
     parser = argparse.ArgumentParser(
         description="Collect and aggregate ChampSim SimPoint results."
     )
-    parser.add_argument(
-        "--date", required=True,
-        help="Run date in YYYY-MM-DD format, e.g. 2026-04-19",
-    )
-    parser.add_argument(
-        "--run", type=int, required=True,
-        help="Run number (used in <run>_cores/<run>/ path)",
-    )
-    parser.add_argument(
-        "--cache", nargs="+", default=DEFAULT_CACHES, dest="caches",
-        metavar="CACHE",
-        help=(
-            f"Cache levels to extract prefetch stats for "
-            f"(default: {' '.join(DEFAULT_CACHES)}). "
-            f"Valid: {', '.join(CACHE_KEY_MAP.keys())}"
-        ),
-    )
-    parser.add_argument(
-        "--csv", metavar="FILE",
-        help="Write full results table to this CSV file",
-    )
-    parser.add_argument(
-        "--repo-root", metavar="PATH",
-        help="Override REPO_ROOT environment variable",
-    )
-    parser.add_argument(
-        "--no-simpoints", action="store_true",
-        help="Omit per-simpoint rows; keep only weighted aggregate rows",
-    )
+    parser.add_argument("--date", required=True,
+                        help="Run date YYYY-MM-DD, e.g. 2026-04-19")
+    parser.add_argument("--run", type=int, required=True,
+                        help="Run number (used in <run>_cores/<run>/ path)")
+    parser.add_argument("--cache", nargs="+", default=DEFAULT_CACHES,
+                        dest="caches", metavar="CACHE",
+                        help=(f"Cache levels (default: {' '.join(DEFAULT_CACHES)}). "
+                              f"Valid: {', '.join(CACHE_KEY_MAP.keys())}"))
+    parser.add_argument("--csv", metavar="FILE",
+                        help="Write full results table to CSV")
+    parser.add_argument("--repo-root", metavar="PATH",
+                        help="Override REPO_ROOT environment variable")
+    parser.add_argument("--no-simpoints", action="store_true",
+                        help="Omit per-simpoint rows; keep only weighted rows")
+    parser.add_argument("--baseline", default=BASELINE_PREFETCHER,
+                        metavar="PREFETCHER",
+                        help=(f"Prefetcher name used as no-prefetch baseline "
+                              f"(default: {BASELINE_PREFETCHER})"))
 
     args = parser.parse_args()
 
@@ -539,13 +674,14 @@ def main():
             print(f"ERROR: {e}", file=sys.stderr)
             sys.exit(1)
 
-    print(f"Repo root : {repo}")
-    print(f"Date      : {args.date}")
-    print(f"Run       : {args.run}")
-    print(f"Caches    : {', '.join(args.caches)}")
+    print(f"Repo root  : {repo}")
+    print(f"Date       : {args.date}")
+    print(f"Run        : {args.run}")
+    print(f"Caches     : {', '.join(args.caches)}")
+    print(f"Baseline   : {BASELINE_PREFETCHER}")
 
     try:
-        df = collect(args.date, args.run, repo, args.caches)
+        df = collect(args.date, args.run, repo, args.caches, args.baseline)
     except (FileNotFoundError, RuntimeError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         sys.exit(1)
@@ -555,14 +691,12 @@ def main():
 
     print_summary_table(df, args.caches)
 
-    print("\n" + "=" * 70)
-    print("FULL TABLE (all simpoints + weighted rows)")
-    print("=" * 70)
-    with pd.option_context(
-        "display.max_rows",    None,
-        "display.max_columns", None,
-        "display.width",       220,
-    ):
+    print("\n" + "=" * 72)
+    print("FULL TABLE")
+    print("=" * 72)
+    with pd.option_context("display.max_rows", None,
+                           "display.max_columns", None,
+                           "display.width", 240):
         print(df.to_string(index=False))
 
     if args.csv:
@@ -570,10 +704,7 @@ def main():
         df.to_csv(out, index=False)
         print(f"\nResults written to: {out}")
     else:
-        print(
-            "\nTip: pass --csv results.csv to save the full table "
-            "for further analysis / plotting."
-        )
+        print("\nTip: pass --csv results.csv to save for plotting.")
 
 
 if __name__ == "__main__":
