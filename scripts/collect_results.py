@@ -283,9 +283,20 @@ def parse_champsim_output(filepath: Path, caches: list) -> dict:
 # ---------------------------------------------------------------------------
 
 RESULT_FILE_RE = re.compile(
-    r"^(?P<trace>.+?)_bin[:\-](?P<prefetcher>champsim_[^.]+)\.o\d+$"
+    r"^(?P<trace>.+?)_bin[:\-](?P<prefetcher>champsim_\w+?)(?:\.o\d+)?$"
 )
-TRACE_M_RE = re.compile(r"(\d+)M(?:\.champsimtrace)?")
+
+# Matches the numeric slice identifier in a trace stem.
+# Handles both conventions:
+#   tinymlperf_ad112400M  ->  (112400, M)  value = interval * stride
+#   603.bwaves_s-891B     ->  (891,    B)  value IS the interval index, stride=1
+TRACE_NUM_RE = re.compile(r"[-_](\d+)([MB])(?:\.champsimtrace)?")
+
+# Extracts benchmark name from a cpu-style trace stem:
+#   603.bwaves_s-891B.champsimtrace.xz  ->  603.bwaves_s
+#   429.mcf-22B.champsimtrace.xz        ->  429.mcf
+# Returns None for non-cpu traces where bench comes from directory layout.
+BENCH_FROM_TRACE_RE = re.compile(r"^(\d+\.\S+?)-\d+[MB]")
 
 
 def parse_result_filename(name: str):
@@ -293,6 +304,19 @@ def parse_result_filename(name: str):
     if not m:
         return None
     return m.group("trace"), m.group("prefetcher")
+
+
+def trace_num_and_suffix(trace_stem: str):
+    """
+    Return (numeric_value, suffix_char) from a trace stem, e.g.:
+        tinymlperf_ad112400M  ->  (112400, M)
+        603.bwaves_s-891B     ->  (891,    B)
+    Returns (0, M) if no match found.
+    """
+    m = TRACE_NUM_RE.search(trace_stem)
+    if m:
+        return int(m.group(1)), m.group(2)
+    return 0, "M"
 
 
 def prefetcher_short(prefetcher: str) -> str:
@@ -440,10 +464,44 @@ def collect(date: str, run: int, repo: Path, caches: list, baseline: str = BASEL
             continue
         suite = suite_dir.name
 
-        for bench_dir in sorted(suite_dir.iterdir()):
-            if not bench_dir.is_dir():
-                continue
-            bench = bench_dir.name
+        # Two layouts are supported:
+        #
+        # A) Nested (tinymlperf):  suite_dir/bench_dir/<result_files>
+        #    bench name = bench_dir.name (e.g. "ad")
+        #
+        # B) Flat (cpu2006/cpu2017):  suite_dir/<result_files>
+        #    bench name is embedded in each filename (e.g. "603.bwaves_s")
+        #    detected when suite_dir contains result files directly
+        #
+        # We check whether suite_dir contains any result files at the top
+        # level.  If it does, treat it as layout B; otherwise use layout A.
+
+        top_level_results = [
+            f for f in suite_dir.iterdir()
+            if f.is_file() and parse_result_filename(f.name) is not None
+        ]
+
+        if top_level_results:
+            # Layout B: group files by the bench name extracted from filename
+            bench_file_map = defaultdict(list)
+            for result_file in top_level_results:
+                trace_stem, _ = parse_result_filename(result_file.name)
+                bm = BENCH_FROM_TRACE_RE.match(trace_stem)
+                bench_name = bm.group(1) if bm else trace_stem.split("-")[0]
+                bench_file_map[bench_name].append(result_file)
+            bench_dirs_to_process = [
+                (bench_name, suite_dir, files)
+                for bench_name, files in sorted(bench_file_map.items())
+            ]
+        else:
+            # Layout A: each sub-directory is a benchmark
+            bench_dirs_to_process = [
+                (d.name, d, None)
+                for d in sorted(suite_dir.iterdir())
+                if d.is_dir()
+            ]
+
+        for bench, bench_dir, prefiltered_files in bench_dirs_to_process:
 
             # ---- Load SimPoint weights ---------------------------------------
             w_path  = weights_path(repo, suite, bench)
@@ -471,15 +529,21 @@ def collect(date: str, run: int, repo: Path, caches: list, baseline: str = BASEL
                     )
                     interval_weight = {k: v / total_w for k, v in interval_weight.items()}
 
-            # ---- Pass 1: collect filenames & M-values -----------------------
+            # ---- Pass 1: collect filenames & M/B-values -------------------
+            # For flat (cpu) layout prefiltered_files is already set;
+            # for nested (tinymlperf) layout scan bench_dir directly.
             result_files_info = []
-            for result_file in sorted(bench_dir.iterdir()):
+            file_iter = (
+                sorted(prefiltered_files)
+                if prefiltered_files is not None
+                else sorted(bench_dir.iterdir())
+            )
+            for result_file in file_iter:
                 parsed = parse_result_filename(result_file.name)
                 if parsed is None:
                     continue
                 trace_stem, prefetcher = parsed
-                m_match = TRACE_M_RE.search(trace_stem)
-                trace_M = int(m_match.group(1)) if m_match else 0
+                trace_M, _suffix = trace_num_and_suffix(trace_stem)
                 result_files_info.append((result_file, trace_stem, prefetcher, trace_M))
 
             if not result_files_info:
