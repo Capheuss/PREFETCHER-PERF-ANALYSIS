@@ -181,7 +181,7 @@ if [ "${MODE}" = "bbv" ]; then
     echo "[4/4] Attaching PIN bbtrace to server PID ${SERVER_PID}..."
     ${PIN} -pid "${SERVER_PID}" \
         -t "${BBV_TOOL}" \
-        -o "${VECTORS_DIR}/BBVs/taobench" \
+        -o "${VECTORS_DIR}/BBVs/dcperf_taobench" \
         -interval "${INTERVAL}" &
     PIN_PID=$!
 
@@ -201,13 +201,13 @@ if [ "${MODE}" = "bbv" ]; then
 
     echo ""
     echo "BBV collection complete."
-    echo "Output: ${VECTORS_DIR}/BBVs/taobench.T.0.bb"
+    echo "Output: ${VECTORS_DIR}/BBVs/dcperf_taobench.T.0.bb"
     echo ""
     echo "Next step — run SimPoint:"
     echo "  \${SIMPOINT} \\"
-    echo "      -loadFVFile ${VECTORS_DIR}/BBVs/taobench.T.0.bb \\"
-    echo "      -saveSimpoints ${VECTORS_DIR}/simpoints/taobench.T.0.simpoints \\"
-    echo "      -saveSimpointWeights ${VECTORS_DIR}/weights/taobench.T.0.weights \\"
+    echo "      -loadFVFile ${VECTORS_DIR}/BBVs/dcperf_taobench.T.0.bb \\"
+    echo "      -saveSimpoints ${VECTORS_DIR}/simpoints/dcperf_taobench.T.0.simpoints \\"
+    echo "      -saveSimpointWeights ${VECTORS_DIR}/weights/dcperf_taobench.T.0.weights \\"
     echo "      -maxK 5"
 
 elif [ "${MODE}" = "trace" ]; then
@@ -215,15 +215,15 @@ elif [ "${MODE}" = "trace" ]; then
     # ChampSim Trace Generation — attach PIN champsim_tracer
     # ============================================================
     if ! [ -f "${VECTORS_DIR}/simpoints/taobench.T.0.simpoints" ]; then
-        echo "ERROR: SimPoints file not found: ${VECTORS_DIR}/simpoints/taobench.T.0.simpoints"
+        echo "ERROR: SimPoints file not found: ${VECTORS_DIR}/simpoints/dcperf_taobench.T.0.simpoints"
         exit 1
     fi
 
     echo "[4/4] Attaching PIN champsim_tracer to server PID ${SERVER_PID}..."
     ${PIN} -pid "${SERVER_PID}" \
         -t "${CHAMPSIM_TRACER}" \
-        -simpoints "${VECTORS_DIR}/simpoints/taobench.T.0.simpoints" \
-        -weights   "${VECTORS_DIR}/weights/taobench.T.0.weights" \
+        -simpoints "${VECTORS_DIR}/simpoints/dcperf_taobench.T.0.simpoints" \
+        -weights   "${VECTORS_DIR}/weights/dcperf_taobench.T.0.weights" \
         -output    "${DCPERF_TRACES_DIR}/taobench" \
         -benchmark "taobench" \
         -trace_len "${TRACE_LEN}" \
@@ -236,7 +236,7 @@ elif [ "${MODE}" = "trace" ]; then
     echo "  Server/PIN exited."
 
     # Validate simpoint count
-    EXPECTED=$(wc -l < "${VECTORS_DIR}/simpoints/taobench.T.0.simpoints")
+    EXPECTED=$(wc -l < "${VECTORS_DIR}/simpoints/dcperf_taobench.T.0.simpoints")
     ACTUAL=$(find "${DCPERF_TRACES_DIR}/taobench" -name "*.champsimtrace.xz" | wc -l)
     echo ""
     if [ "${ACTUAL}" -lt "${EXPECTED}" ]; then

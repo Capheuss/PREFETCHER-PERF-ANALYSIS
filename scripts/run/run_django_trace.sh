@@ -263,7 +263,7 @@ if [ "${MODE}" = "bbv" ]; then
     echo "Attaching PIN bbtrace to worker PID ${WORKER_PID}..."
     ${PIN} -pid "${WORKER_PID}" \
         -t "${BBV_TOOL}" \
-        -o "${VECTORS_DIR}/BBVs/django" \
+        -o "${VECTORS_DIR}/BBVs/dcperf_django" \
         -interval "${INTERVAL}" &
     BBV_PIN_PID=$!
 
@@ -284,13 +284,13 @@ if [ "${MODE}" = "bbv" ]; then
 
     echo ""
     echo "BBV collection complete."
-    echo "Output: ${VECTORS_DIR}/BBVs/django.T.0.bb"
+    echo "Output: ${VECTORS_DIR}/BBVs/dcperf_django.T.0.bb"
     echo ""
     echo "Next step — run SimPoint:"
     echo "  \${SIMPOINT} \\"
-    echo "      -loadFVFile ${VECTORS_DIR}/BBVs/django.T.0.bb \\"
-    echo "      -saveSimpoints ${VECTORS_DIR}/simpoints/django.T.0.simpoints \\"
-    echo "      -saveSimpointWeights ${VECTORS_DIR}/weights/django.T.0.weights \\"
+    echo "      -loadFVFile ${VECTORS_DIR}/BBVs/dcperf_django.T.0.bb \\"
+    echo "      -saveSimpoints ${VECTORS_DIR}/simpoints/dcperf_django.T.0.simpoints \\"
+    echo "      -saveSimpointWeights ${VECTORS_DIR}/weights/dcperf_django.T.0.weights \\"
     echo "      -maxK 5"
 
 elif [ "${MODE}" = "trace" ]; then
@@ -298,7 +298,7 @@ elif [ "${MODE}" = "trace" ]; then
     # ChampSim Trace Generation — single pass, all simpoints
     # ============================================================
     if ! [ -f "${VECTORS_DIR}/simpoints/django.T.0.simpoints" ]; then
-        echo "ERROR: SimPoints file not found: ${VECTORS_DIR}/simpoints/django.T.0.simpoints"
+        echo "ERROR: SimPoints file not found: ${VECTORS_DIR}/simpoints/dcperf_django.T.0.simpoints"
         echo "Run SimPoint first, or run with --mode bbv first."
         exit 1
     fi
@@ -356,9 +356,9 @@ elif [ "${MODE}" = "trace" ]; then
     echo "Attaching PIN champsim_tracer to worker PID ${WORKER_PID}..."
     ${PIN} -pid "${WORKER_PID}" \
         -t "${CHAMPSIM_TRACER}" \
-        -simpoints "${VECTORS_DIR}/simpoints/django.T.0.simpoints" \
-        -weights   "${VECTORS_DIR}/weights/django.T.0.weights" \
-        -output    "${DCPERF_TRACES_DIR}/django" \
+        -simpoints "${VECTORS_DIR}/simpoints/dcperf_django.T.0.simpoints" \
+        -weights   "${VECTORS_DIR}/weights/dcperf_django.T.0.weights" \
+        -output    "${DCPERF_TRACES_DIR}/dcperf_django" \
         -benchmark "django" \
         -trace_len "${TRACE_LEN}" \
         -interval  "${INTERVAL}" &
@@ -381,7 +381,7 @@ elif [ "${MODE}" = "trace" ]; then
     UWSGI_PID=""
 
     # Validate that all expected trace files were generated
-    EXPECTED=$(wc -l < "${VECTORS_DIR}/simpoints/django.T.0.simpoints")
+    EXPECTED=$(wc -l < "${VECTORS_DIR}/simpoints/dcperf_django.T.0.simpoints")
     ACTUAL=$(find "${DCPERF_TRACES_DIR}/django" -name "*.champsimtrace.xz" | wc -l)
     echo ""
     if [ "${ACTUAL}" -lt "${EXPECTED}" ]; then

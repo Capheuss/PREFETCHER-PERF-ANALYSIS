@@ -12,7 +12,7 @@ Environment:
         export REPO_ROOT=/work/11289/cmr4983/ls6/ECE382N-FINAL-Project-SP26-cmr4983-gwl459
 
 Directory layout:
-    $REPO_ROOT/results/<date>/<run>_cores/<run>/<suite>/<bench>/
+    $REPO_ROOT/results/<date>/1_cores/<run>/<suite>/<bench>/
         <trace_stem>_bin:<prefetcher>.o<jobid>
     $REPO_ROOT/vectors/weights/<suite>_<bench>.T.0.weights
     $REPO_ROOT/vectors/simpoints/<suite>_<bench>.T.0.simpoints
@@ -99,7 +99,7 @@ def find_repo_root() -> Path:
     )
 
 def results_dir(repo: Path, date: str, run: int) -> Path:
-    return repo / "results" / date / f"{run}_cores" / str(run)
+    return repo / "results" / date / "1_cores" / str(run)
 
 def weights_path(repo: Path, suite: str, bench: str) -> Path:
     return repo / "vectors" / "weights" / f"{suite}_{bench}.T.0.weights"
@@ -290,7 +290,11 @@ RESULT_FILE_RE = re.compile(
 # Handles both conventions:
 #   tinymlperf_ad112400M  ->  (112400, M)  value = interval * stride
 #   603.bwaves_s-891B     ->  (891,    B)  value IS the interval index, stride=1
-TRACE_NUM_RE = re.compile(r"[-_](\d+)([MB])(?:\.champsimtrace)?")
+# Match the numeric slice identifier immediately preceded by any non-digit
+# character (letter, dot, underscore, dash).  This handles both conventions:
+#   tinymlperf_ic1200M  -- number follows a letter directly (no separator)
+#   603.bwaves_s-891B   -- number follows a dash
+TRACE_NUM_RE = re.compile(r"(?<=[^0-9])(\d+)([MB])(?:\.champsimtrace)?")
 
 # Extracts benchmark name from a cpu-style trace stem:
 #   603.bwaves_s-891B.champsimtrace.xz  ->  603.bwaves_s
@@ -583,13 +587,19 @@ def collect(date: str, run: int, repo: Path, caches: list, baseline: str = BASEL
                     continue
 
                 weight = interval_weight.get(simpoint_idx)
-                if weight is None and interval_weight:
-                    print(
-                        f"  [WARN] No weight for interval {simpoint_idx} "
-                        f"(trace M={trace_M}, stride={sim_M_stride}). "
-                        f"Known: {sorted(interval_weight)}",
-                        file=sys.stderr,
-                    )
+                if weight is None:
+                    if interval_weight:
+                        # Trace interval not in the SimPoint set — skip it.
+                        # The .simpoints file is the ground truth; any result
+                        # file whose computed interval is absent was not part
+                        # of the sampling campaign (stale run, extra slice, etc).
+                        print(
+                            f"  [SKIP] interval {simpoint_idx} "
+                            f"(trace M={trace_M}, stride={sim_M_stride}) "
+                            f"not in simpoint set {sorted(interval_weight)}",
+                            file=sys.stderr,
+                        )
+                    continue
 
                 pf_name = prefetcher_short(prefetcher)
                 rows.append({
@@ -712,7 +722,7 @@ def main():
     parser.add_argument("--date", required=True,
                         help="Run date YYYY-MM-DD, e.g. 2026-04-19")
     parser.add_argument("--run", type=int, required=True,
-                        help="Run number (used in <run>_cores/<run>/ path)")
+                        help="Run number (used in 1_cores/<run>/ path)")
     parser.add_argument("--cache", nargs="+", default=DEFAULT_CACHES,
                         dest="caches", metavar="CACHE",
                         help=(f"Cache levels (default: {' '.join(DEFAULT_CACHES)}). "
