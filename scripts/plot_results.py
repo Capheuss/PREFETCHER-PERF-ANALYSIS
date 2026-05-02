@@ -174,9 +174,9 @@ def add_suite_bands(ax, df, benchmarks):
         # Clamp to visible range
         x_frac = (mid_data + 0.5) / n if n > 0 else 0.5
         x_frac = max(0.01, min(0.99, x_frac))
-        ax.text(x_frac, 1.01, suite,
+        ax.text(x_frac, 1.06, suite,
                 ha="center", va="bottom", fontsize=7,
-                color="#555555", style="italic",
+                color="#666666", style="italic",
                 transform=ax.transAxes,
                 clip_on=False)
 
@@ -194,8 +194,10 @@ def add_suite_bands(ax, df, benchmarks):
 def style_ax(ax, benchmarks, ylabel, hline=None):
     """Apply common axis styling."""
     ax.set_xticks(range(len(benchmarks)))
-    ax.set_xticklabels(benchmarks, rotation=35, ha="right", fontsize=8)
+    ax.set_xticklabels(benchmarks, rotation=45, ha="right",
+                       fontsize=7.5, rotation_mode="anchor")
     ax.set_ylabel(ylabel, fontsize=9)
+    ax.tick_params(axis="x", pad=2)
     ax.grid(axis="y", ls=":", lw=0.5, zorder=1)
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
@@ -212,8 +214,52 @@ def save(fig, out_dir: Path, filename: str):
     print(f"    -> {path}")
 
 
-def prefetcher_subplots(prefetchers, figsize_per=(6, 3.5)):
-    """Create a column of subplots, one per prefetcher."""
+def _apply_layout(fig, axes, suptitle_text):
+    """
+    Apply a consistent layout to a column of prefetcher subplots:
+      - suptitle above all subplots with enough clearance
+      - generous bottom margin so rotated tick labels are never clipped
+      - top margin so suite-era band labels (at y=1.01 in axes coords)
+        don't collide with the suptitle
+    Called instead of fig.tight_layout() throughout.
+    """
+    fig.suptitle(suptitle_text, fontsize=11, fontweight="bold",
+                 y=1.0, va="bottom")
+    fig.tight_layout(rect=[0, 0.0, 1, 0.97])
+    # Extra bottom margin for rotated labels, extra top for suptitle + band labels
+    # hspace=0.72 gives enough vertical gap between subplots for both
+    # the suite-era labels (at axes y=1.06) and the prefetcher name
+    # text drawn inside the axes top-left. top=0.96 reserves space
+    # for the figure suptitle without it touching the topmost subplot.
+    fig.subplots_adjust(bottom=0.13, top=0.93, hspace=0.72)
+
+
+def _legend(ax, loc="upper right", **kwargs):
+    """
+    Place a compact legend that never overlaps data.
+    Pinned to upper-right by default; font and handle sizes kept small so
+    it occupies as little space as possible.
+    """
+    return ax.legend(
+        loc=loc,
+        fontsize=6.5,
+        handlelength=1.2,
+        handletextpad=0.4,
+        borderpad=0.5,
+        labelspacing=0.3,
+        framealpha=0.85,
+        edgecolor="none",
+        **kwargs,
+    )
+
+
+def prefetcher_subplots(prefetchers, figsize_per=(12, 4.0)):
+    """
+    Create a column of subplots, one per prefetcher.
+    Default width is 12in (enough for 17 benchmarks without label crowding).
+    Height per subplot is 4.0in — enough to fit rotated tick labels without
+    clashing with the plot area, and to keep the subplot title clear of data.
+    """
     n   = len(prefetchers)
     fig, axes = plt.subplots(n, 1,
                               figsize=(figsize_per[0], figsize_per[1] * n),
@@ -248,8 +294,7 @@ def plot_speedup(df: pd.DataFrame, out: Path):
     x          = np.arange(len(benchmarks))
 
     fig, axes = prefetcher_subplots(prefetchers)
-    fig.suptitle("Speedup vs No-Prefetch Baseline\nAcross Benchmark Eras",
-                 fontsize=12, fontweight="bold")
+    SUPTITLE_SPEEDUP = "Speedup vs No-Prefetch Baseline — Across Benchmark Eras"
 
     for ax, pf in zip(axes, prefetchers):
         vals = [lookup(df, b, pf, "speedup") for b in benchmarks]
@@ -265,7 +310,13 @@ def plot_speedup(df: pd.DataFrame, out: Path):
 
         style_ax(ax, benchmarks, "Speedup", hline=1.0)
         add_suite_bands(ax, df, benchmarks)
-        ax.set_title(pf, fontsize=10, fontweight="bold", color=pf_color(pf))
+        # Prefetcher name sits in the hspace gap at the same y-level
+        # as the suite-era labels (transAxes y=1.06), left-aligned.
+        ax.text(0.0, 1.06, pf,
+                transform=ax.transAxes,
+                fontsize=9, fontweight="bold", color=pf_color(pf),
+                va="bottom", ha="left",
+                clip_on=False)
 
         # Value labels on bars
         for xi, v in zip(x, vals):
@@ -279,7 +330,7 @@ def plot_speedup(df: pd.DataFrame, out: Path):
     fig.legend(handles=[patch], fontsize=8, loc="lower center",
                bbox_to_anchor=(0.5, -0.01), ncol=1)
 
-    fig.tight_layout(rect=[0, 0.02, 1, 1])
+    _apply_layout(fig, axes, SUPTITLE_SPEEDUP)
     save(fig, out / "01_speedup", "speedup.png")
 
 
@@ -300,9 +351,8 @@ def plot_ipc(df: pd.DataFrame, out: Path):
     benchmarks = list(df["bench_label"].unique())
     x          = np.arange(len(benchmarks))
 
-    fig, axes = prefetcher_subplots(prefetchers, figsize_per=(6, 4.2))
-    fig.suptitle("Raw IPC Across Benchmark Eras",
-                 fontsize=12, fontweight="bold")
+    fig, axes = prefetcher_subplots(prefetchers)
+    SUPTITLE_IPC = "Raw IPC — Across Benchmark Eras"
 
     for ax, pf in zip(axes, prefetchers):
         none_vals = [lookup(df, b, NONE_PF, "ipc") for b in benchmarks]
@@ -316,10 +366,16 @@ def plot_ipc(df: pd.DataFrame, out: Path):
 
         style_ax(ax, benchmarks, "IPC")
         add_suite_bands(ax, df, benchmarks)
-        ax.set_title(pf, fontsize=10, fontweight="bold", color=pf_color(pf))
-        ax.legend(fontsize=8, framealpha=0.7, loc="upper left")
+        # Prefetcher name sits in the hspace gap at the same y-level
+        # as the suite-era labels (transAxes y=1.06), left-aligned.
+        ax.text(0.0, 1.06, pf,
+                transform=ax.transAxes,
+                fontsize=9, fontweight="bold", color=pf_color(pf),
+                va="bottom", ha="left",
+                clip_on=False)
+        _legend(ax, loc="upper left")
 
-    fig.tight_layout()
+    _apply_layout(fig, axes, SUPTITLE_IPC)
     save(fig, out / "02_ipc", "ipc.png")
 
 
@@ -327,11 +383,59 @@ def plot_ipc(df: pd.DataFrame, out: Path):
 # Chart 3 — Miss reduction per cache level
 # ---------------------------------------------------------------------------
 
+# Miss reduction is bounded to [-1, 1] by definition:
+#   +1.0 = all misses eliminated
+#    0.0 = no change
+#   -1.0 = misses doubled
+# Values outside this range mean the prefetcher caused more new misses than
+# the baseline had in total (e.g. SPP generating speculative LLC traffic on
+# a benchmark that barely touched the LLC without prefetching).  These are
+# real results but they dominate the scale, so we clip and footnote them.
+_MISS_REDUCTION_CLIP = (-1.0, 1.0)
+
+
+def _sanitise_miss_reduction(df: pd.DataFrame, pf: str, cache: str,
+                              benchmarks: list) -> tuple:
+    """
+    Return (values, suppressed) where:
+      values     — list of miss_reduction values with out-of-range points set to NaN
+      suppressed — list of (bench_label, raw_value) for any clipped point
+
+    Any value outside [-1, 1] is physically meaningful but pathological in
+    scale — it means the prefetcher created more new misses at this cache level
+    than the baseline had in total.  We replace it with NaN so the y-axis is
+    not compressed, mark the position with an x, and list the raw value in the
+    footnote so nothing is hidden.
+    """
+    col        = f"{cache}_miss_reduction"
+    lo, hi     = _MISS_REDUCTION_CLIP
+    suppressed = []
+    values     = []
+
+    for b in benchmarks:
+        v = lookup(df, b, pf, col)
+        if not np.isnan(v) and (v < lo or v > hi):
+            suppressed.append((b, v))
+            values.append(float("nan"))
+        else:
+            values.append(v)
+
+    return values, suppressed
+
+
 def plot_miss_reduction(df: pd.DataFrame, out: Path):
     """
     One subplot per prefetcher.
     One line per cache level, showing miss reduction across benchmark eras.
-    Makes it easy to see at which level each prefetcher contributes.
+
+    Outlier handling
+    ----------------
+    When the no-prefetch baseline has near-zero demand misses at a cache level
+    (< _BASELINE_MISS_MIN counts), the miss_reduction formula is undefined and
+    produces extreme values that collapse the y-axis scale.  Those points are
+    replaced with NaN (not plotted) and listed in a footnote below each subplot.
+    The y-axis is also hard-clipped to [-1, 1] so a single bad point can never
+    compress all other data.
     """
     prefetchers = [p for p in df["prefetcher"].unique() if p != NONE_PF]
     benchmarks  = list(df["bench_label"].unique())
@@ -348,28 +452,68 @@ def plot_miss_reduction(df: pd.DataFrame, out: Path):
         return
 
     fig, axes = prefetcher_subplots(prefetchers)
-    fig.suptitle("Cache Miss Reduction Across Benchmark Eras\n(by cache level)",
-                 fontsize=12, fontweight="bold")
+    SUPTITLE_MISS = "Cache Miss Reduction — Across Benchmark Eras (by cache level)"
 
     for ax, pf in zip(axes, prefetchers):
+        all_suppressed = []   # collect footnote items across all cache levels
+
         for cache in active_caches:
             col  = f"{cache}_miss_reduction"
-            vals = [lookup(df, b, pf, col) for b in benchmarks]
+            vals, suppressed = _sanitise_miss_reduction(df, pf, cache, benchmarks)
+            all_suppressed.extend(
+                (CACHE_LABELS[cache], b, v) for b, v in suppressed
+            )
+
             ax.plot(x, vals, linestyle=CACHE_LINE[cache], marker=CACHE_MARKER[cache],
-                    color=pf_color(pf), alpha=0.5 + 0.5 * (active_caches.index(cache) / max(len(active_caches)-1, 1)),
+                    color=pf_color(pf),
+                    alpha=0.5 + 0.5 * (active_caches.index(cache) / max(len(active_caches)-1, 1)),
                     label=CACHE_LABELS[cache], linewidth=1.6, markersize=6, zorder=4)
-            # Annotate non-NaN points
+
+            # Annotate valid non-trivial points
             for xi, v in zip(x, vals):
                 if not np.isnan(v) and v > 0.01:
                     ax.text(xi, v + 0.01, f"{v:.2f}", ha="center",
                             va="bottom", fontsize=6.5, color="#444444")
 
+            # Mark suppressed points with an ✕ at the clip boundary so the
+            # reader can see that something was removed at that benchmark
+            for b, _ in suppressed:
+                xi = benchmarks.index(b)
+                ax.plot(xi, _MISS_REDUCTION_CLIP[0], marker="x", color="#999999",
+                        markersize=7, markeredgewidth=1.5, zorder=5,
+                        clip_on=False)
+
         style_ax(ax, benchmarks, "Miss Reduction  (1 − miss_pf / miss_none)", hline=0.0)
         add_suite_bands(ax, df, benchmarks)
-        ax.set_title(pf, fontsize=10, fontweight="bold", color=pf_color(pf))
-        ax.legend(fontsize=8, framealpha=0.7, title="Cache level")
+        # Prefetcher name sits in the hspace gap at the same y-level
+        # as the suite-era labels (transAxes y=1.06), left-aligned.
+        ax.text(0.0, 1.06, pf,
+                transform=ax.transAxes,
+                fontsize=9, fontweight="bold", color=pf_color(pf),
+                va="bottom", ha="left",
+                clip_on=False)
+        _legend(ax, title="Cache level", title_fontsize=6.5)
 
-    fig.tight_layout()
+        # Hard-clip y-axis so no outlier can compress the scale
+        ylo, yhi = _MISS_REDUCTION_CLIP
+        current_lo, current_hi = ax.get_ylim()
+        ax.set_ylim(max(current_lo, ylo - 0.05), min(current_hi, yhi + 0.05))
+
+        # Footnote listing suppressed points
+        if all_suppressed:
+            note_lines = [
+                f"  ✕ {cache} {bench}: prefetcher created more new misses than baseline had (raw={val:.2f})"
+                for cache, bench, val in all_suppressed
+            ]
+            note = "Out-of-range points clipped to y=−1 (plotted as ✕):\n" + "\n".join(note_lines)
+            ax.text(0.01, 0.01, note,
+                    transform=ax.transAxes,
+                    fontsize=6.5, va="bottom", ha="left",
+                    color="#777777",
+                    bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#cccccc",
+                              alpha=0.85))
+
+    _apply_layout(fig, axes, SUPTITLE_MISS)
     save(fig, out / "03_miss_reduction", "miss_reduction.png")
 
 
@@ -403,7 +547,7 @@ def plot_accuracy_vs_coverage(df: pd.DataFrame, out: Path):
                               figsize=(6 * len(active), 5.5), squeeze=False)
     fig.suptitle("Prefetch Accuracy vs Coverage by Cache Level\n"
                  "(ideal = top-right; each point = one benchmark)",
-                 fontsize=11, fontweight="bold")
+                 fontsize=11, fontweight="bold", y=1.02)
 
     for ax, cache in zip(axes[0], active):
         acc_col = f"{cache}_pf_accuracy"
@@ -441,9 +585,10 @@ def plot_accuracy_vs_coverage(df: pd.DataFrame, out: Path):
                     ha="center", va="center", style="italic")
         ax.grid(ls=":", lw=0.4, zorder=0)
         ax.spines[["top", "right"]].set_visible(False)
-        ax.legend(fontsize=8, framealpha=0.7, title="Prefetcher")
+        _legend(ax, title="Prefetcher", title_fontsize=6.5)
 
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.97])
+    fig.subplots_adjust(top=0.88)
     save(fig, out / "04_accuracy_coverage", "accuracy_vs_coverage.png")
 
 
@@ -473,8 +618,7 @@ def plot_useful_useless(df: pd.DataFrame, out: Path):
             continue
 
         fig, axes = prefetcher_subplots(active_pfs)
-        fig.suptitle(f"{CACHE_LABELS[cache]} — Useful vs Useless Prefetches\nAcross Benchmark Eras",
-                     fontsize=12, fontweight="bold")
+        SUPTITLE_UU = f"{CACHE_LABELS[cache]} — Useful vs Useless Prefetches — Across Benchmark Eras"
 
         for ax, pf in zip(axes, active_pfs):
             useful  = [max(lookup(df, b, pf, ucol) or 0, 0) for b in benchmarks]
@@ -493,12 +637,17 @@ def plot_useful_useless(df: pd.DataFrame, out: Path):
 
             style_ax(ax, benchmarks, "Prefetch Count")
             add_suite_bands(ax, df, benchmarks)
-            ax.set_title(pf, fontsize=10, fontweight="bold", color=pf_color(pf))
+            # Prefetcher name in the hspace gap, same level as suite labels
+            ax.text(0.0, 1.06, pf,
+                    transform=ax.transAxes,
+                    fontsize=9, fontweight="bold", color=pf_color(pf),
+                    va="bottom", ha="left",
+                    clip_on=False)
             ax.yaxis.set_major_formatter(mticker.FuncFormatter(
                 lambda v, _: f"{v/1e6:.1f}M" if v >= 1e6 else f"{v/1e3:.0f}K"))
-            ax.legend(fontsize=8, framealpha=0.7)
+            _legend(ax)
 
-        fig.tight_layout()
+        _apply_layout(fig, axes, SUPTITLE_UU)
         save(fig, out / "05_useful_useless", f"useful_useless_{cache}.png")
 
 
@@ -533,9 +682,7 @@ def plot_bw_overhead(df: pd.DataFrame, out: Path):
     )
 
     fig, axes = prefetcher_subplots(prefetchers)
-    fig.suptitle("Prefetch Bandwidth Overhead Across Benchmark Eras\n"
-                 "(issued prefetches / demand loads at active cache level)",
-                 fontsize=12, fontweight="bold")
+    SUPTITLE_BW = "Prefetch Bandwidth Overhead — Across Benchmark Eras\n(issued prefetches / demand loads at active cache level)"
 
     cache_colors = {"l1d": "#1565C0", "l2c": "#E65100", "llc": "#2E7D32"}
 
@@ -551,10 +698,16 @@ def plot_bw_overhead(df: pd.DataFrame, out: Path):
 
         style_ax(ax, benchmarks, "Issued PF / Demand Loads", hline=0.0)
         add_suite_bands(ax, df, benchmarks)
-        ax.set_title(pf, fontsize=10, fontweight="bold", color=pf_color(pf))
-        ax.legend(fontsize=8, framealpha=0.7, title="Cache level")
+        # Prefetcher name sits in the hspace gap at the same y-level
+        # as the suite-era labels (transAxes y=1.06), left-aligned.
+        ax.text(0.0, 1.06, pf,
+                transform=ax.transAxes,
+                fontsize=9, fontweight="bold", color=pf_color(pf),
+                va="bottom", ha="left",
+                clip_on=False)
+        _legend(ax, title="Cache level", title_fontsize=6.5)
 
-    fig.tight_layout()
+    _apply_layout(fig, axes, SUPTITLE_BW)
     save(fig, out / "06_bw_overhead", "bw_overhead.png")
 
 
