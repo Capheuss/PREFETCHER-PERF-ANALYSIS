@@ -5,7 +5,6 @@ cpu2017/MANIFEST
 cpu2017.tar.gz
 job_files/
 *.e*
-*.o*
 
 benchmark_binaries/DCPerf/django/*
 benchmark_binaries/DCPerf/feedsim/*
