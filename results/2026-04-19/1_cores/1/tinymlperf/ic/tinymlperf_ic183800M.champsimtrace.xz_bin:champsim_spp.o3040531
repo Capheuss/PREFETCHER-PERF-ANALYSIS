@@ -1,0 +1,40 @@
+[VMEM] WARNING: physical memory size is smaller than virtual memory size.
+WARNING: option --warmup_instructions is deprecated. Use --warmup-instructions instead.
+WARNING: option --simulation_instructions is deprecated. Use --simulation-instructions instead.
+
+*** ChampSim Multicore Out-of-Order Simulator ***
+Warmup Instructions: 50000000
+Simulation Instructions: 200000000
+Number of CPUs: 1
+Page size: 4096
+
+Initialize SIGNATURE TABLE
+ST_SET: 1
+ST_WAY: 256
+ST_TAG_BIT: 16
+
+Initialize PATTERN TABLE
+PT_SET: 512
+PT_WAY: 4
+SIG_DELTA_BIT: 7
+C_SIG_BIT: 4
+C_DELTA_BIT: 4
+
+Initialize PREFETCH FILTER
+FILTER_SET: 1024
+Off-chip DRAM Size: 16 GiB Channels: 1 Width: 64-bit Data Rate: 3205 MT/s
+Heartbeat CPU 0 instructions: 10000001 cycles: 2792954 heartbeat IPC: 3.58 cumulative IPC: 3.58 (Simulation time: 00 hr 00 min 30 sec)
+Heartbeat CPU 0 instructions: 20000003 cycles: 5426216 heartbeat IPC: 3.798 cumulative IPC: 3.686 (Simulation time: 00 hr 00 min 58 sec)
+Heartbeat CPU 0 instructions: 30000006 cycles: 8149043 heartbeat IPC: 3.673 cumulative IPC: 3.681 (Simulation time: 00 hr 01 min 27 sec)
+Heartbeat CPU 0 instructions: 40000009 cycles: 10758264 heartbeat IPC: 3.833 cumulative IPC: 3.718 (Simulation time: 00 hr 01 min 56 sec)
+Warmup finished CPU 0 instructions: 50000001 cycles: 13372714 cumulative IPC: 3.739 (Simulation time: 00 hr 02 min 25 sec)
+Warmup complete CPU 0 instructions: 50000001 cycles: 13372714 cumulative IPC: 3.739 (Simulation time: 00 hr 02 min 25 sec)
+Heartbeat CPU 0 instructions: 50000009 cycles: 13372716 heartbeat IPC: 3.825 cumulative IPC: 4 (Simulation time: 00 hr 02 min 25 sec)
+Heartbeat CPU 0 instructions: 60000011 cycles: 17246628 heartbeat IPC: 2.581 cumulative IPC: 2.581 (Simulation time: 00 hr 03 min 04 sec)
+Heartbeat CPU 0 instructions: 70000012 cycles: 21290573 heartbeat IPC: 2.473 cumulative IPC: 2.526 (Simulation time: 00 hr 03 min 42 sec)
+Heartbeat CPU 0 instructions: 80000016 cycles: 25130884 heartbeat IPC: 2.604 cumulative IPC: 2.551 (Simulation time: 00 hr 04 min 20 sec)
+Heartbeat CPU 0 instructions: 90000017 cycles: 29157476 heartbeat IPC: 2.483 cumulative IPC: 2.534 (Simulation time: 00 hr 04 min 58 sec)
+Heartbeat CPU 0 instructions: 100000019 cycles: 33363905 heartbeat IPC: 2.377 cumulative IPC: 2.501 (Simulation time: 00 hr 05 min 39 sec)
+Heartbeat CPU 0 instructions: 110000023 cycles: 37515119 heartbeat IPC: 2.409 cumulative IPC: 2.485 (Simulation time: 00 hr 06 min 18 sec)
+Heartbeat CPU 0 instructions: 120000023 cycles: 41403869 heartbeat IPC: 2.572 cumulative IPC: 2.497 (Simulation time: 00 hr 06 min 56 sec)
+[GHR] Cannot find a replacement victim!

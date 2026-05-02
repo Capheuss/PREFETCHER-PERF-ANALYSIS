@@ -1,0 +1,31 @@
+[VMEM] WARNING: physical memory size is smaller than virtual memory size.
+
+*** ChampSim Multicore Out-of-Order Simulator ***
+Warmup Instructions: 50000000
+Simulation Instructions: 200000000
+Number of CPUs: 1
+Page size: 4096
+
+Initialize SIGNATURE TABLE
+ST_SET: 1
+ST_WAY: 256
+ST_TAG_BIT: 16
+
+Initialize PATTERN TABLE
+PT_SET: 512
+PT_WAY: 4
+SIG_DELTA_BIT: 7
+C_SIG_BIT: 4
+C_DELTA_BIT: 4
+
+Initialize PREFETCH FILTER
+FILTER_SET: 1024
+Off-chip DRAM Size: 16 GiB Channels: 1 Width: 64-bit Data Rate: 3205 MT/s
+Heartbeat CPU 0 instructions: 10000002 cycles: 2895349 heartbeat IPC: 3.454 cumulative IPC: 3.454 (Simulation time: 00 hr 00 min 30 sec)
+Heartbeat CPU 0 instructions: 20000005 cycles: 5515204 heartbeat IPC: 3.817 cumulative IPC: 3.626 (Simulation time: 00 hr 00 min 59 sec)
+Heartbeat CPU 0 instructions: 30000007 cycles: 8143519 heartbeat IPC: 3.805 cumulative IPC: 3.684 (Simulation time: 00 hr 01 min 27 sec)
+Heartbeat CPU 0 instructions: 40000007 cycles: 10763150 heartbeat IPC: 3.817 cumulative IPC: 3.716 (Simulation time: 00 hr 01 min 55 sec)
+Warmup finished CPU 0 instructions: 50000000 cycles: 13468933 cumulative IPC: 3.712 (Simulation time: 00 hr 02 min 25 sec)
+Warmup complete CPU 0 instructions: 50000000 cycles: 13468933 cumulative IPC: 3.712 (Simulation time: 00 hr 02 min 25 sec)
+Heartbeat CPU 0 instructions: 50000007 cycles: 13468939 heartbeat IPC: 3.696 cumulative IPC: 1.167 (Simulation time: 00 hr 02 min 25 sec)
+[GHR] Cannot find a replacement victim!
