@@ -171,12 +171,44 @@ def parse_simpoints(path: Path) -> dict:
     return simpoints
 
 
+# Marker that ChampSim prints immediately before the Region of Interest stats
+# and the JSON blob. Everything before this line is warmup/debug output and
+# should be skipped — prefetchers like Triangel emit millions of debug lines
+# before the simulation section, making full-file reads slow and error-prone.
+_SIM_MARKER = "=== Simulation ==="
+
+
+def _read_after_simulation_marker(filepath: Path) -> str:
+    """
+    Stream the file line-by-line until the === Simulation === marker is found,
+    then return the remainder of the file as a single string.
+
+    This avoids loading large debug preambles (e.g. Triangel emits ~144K lines
+    of prefetch_line debug output before the marker) into memory and prevents
+    false [{ matches inside that debug text from confusing the JSON extractor.
+
+    Falls back to reading the full file if the marker is absent, so older
+    ChampSim outputs without the marker continue to work.
+    """
+    try:
+        with open(filepath, errors="replace") as f:
+            for line in f:
+                if line.strip() == _SIM_MARKER:
+                    return f.read()
+            # Marker not found — rewind and return full contents
+            f.seek(0)
+            return f.read()
+    except OSError as e:
+        raise
+
+
 def extract_json_blob(text: str):
     """
-    ChampSim appends a JSON array at the end of output. Scan all '[{'
-    positions right-to-left and return the first that parses as a non-empty
-    list. This avoids confusing inner arrays (e.g. 'cores') with the outer
-    simulation array.
+    Find and parse the ChampSim JSON results array from the simulation-section
+    text (i.e. everything after === Simulation ===).
+
+    Scans all '[{' positions right-to-left and returns the first that parses
+    as a non-empty list, avoiding confusion with inner arrays (e.g. 'cores').
     """
     candidates = []
     pos = 0
@@ -215,6 +247,91 @@ def _sum_hits_misses(access_dict: dict) -> tuple:
     return hits + misses, misses
 
 
+def _parse_text_fallback(sim_text: str, caches: list) -> dict | None:
+    """
+    Fallback parser that extracts metrics from ChampSim's plain-text output.
+
+    Used when the JSON blob is absent — typically because the job hit the
+    SLURM wall-clock limit and was killed before ChampSim could write the
+    JSON block at the very end.  The text stats (IPC line, per-cache ACCESS/
+    HIT/MISS lines, PREFETCH REQUESTED lines) are flushed incrementally and
+    are always present in a completed simulation section.
+
+    Returns the same flat dict as the JSON path, or None if the text cannot
+    be parsed either.
+    """
+    # IPC / instructions / cycles
+    ipc_m = re.search(
+        r"CPU 0 cumulative IPC:\s+([\d.]+)\s+"
+        r"instructions:\s+(\d+)\s+cycles:\s+(\d+)",
+        sim_text,
+    )
+    if not ipc_m:
+        return None
+
+    instructions = int(ipc_m.group(2))
+    cycles       = int(ipc_m.group(3))
+    ipc          = float(ipc_m.group(1))
+
+    record: dict = {
+        "ipc":          ipc,
+        "cycles":       cycles,
+        "instructions": instructions,
+    }
+
+    # Map from the cache name used in collect_results to the prefix in the
+    # text output.  LLC is "cpu0->LLC"; others are "cpu0->cpu0_<NAME>".
+    TEXT_KEY = {
+        "L1D":  "cpu0->cpu0_L1D",
+        "L1I":  "cpu0->cpu0_L1I",
+        "L2C":  "cpu0->cpu0_L2C",
+        "LLC":  "cpu0->LLC",
+        "DTLB": "cpu0->cpu0_DTLB",
+        "ITLB": "cpu0->cpu0_ITLB",
+        "STLB": "cpu0->cpu0_STLB",
+    }
+
+    for cache_name in caches:
+        prefix   = cache_name.lower()
+        text_key = TEXT_KEY.get(cache_name, f"cpu0->{cache_name}")
+
+        # Demand LOAD line: "<key> LOAD  ACCESS: N  HIT: N  MISS: N ..."
+        load_m = re.search(
+            rf"{re.escape(text_key)}\s+LOAD\s+ACCESS:\s+(\d+)"
+            rf"\s+HIT:\s+(\d+)\s+MISS:\s+(\d+)",
+            sim_text,
+        )
+        if load_m:
+            demand_load = int(load_m.group(1))
+            demand_miss = int(load_m.group(3))
+        else:
+            demand_load = demand_miss = 0
+
+        # Prefetch summary line: "<key> PREFETCH REQUESTED: N ISSUED: N ..."
+        pf_m = re.search(
+            rf"{re.escape(text_key)}\s+PREFETCH REQUESTED:\s+(\d+)"
+            rf"\s+ISSUED:\s+(\d+)\s+USEFUL:\s+(\d+)\s+USELESS:\s+(\d+)",
+            sim_text,
+        )
+        if pf_m:
+            pf_req     = int(pf_m.group(1))
+            pf_issued  = int(pf_m.group(2))
+            pf_useful  = int(pf_m.group(3))
+            pf_useless = int(pf_m.group(4))
+        else:
+            pf_req = pf_issued = pf_useful = pf_useless = 0
+
+        record[f"{prefix}_demand_load"]  = demand_load
+        record[f"{prefix}_demand_miss"]  = demand_miss
+        record[f"{prefix}_pf_requested"] = pf_req
+        record[f"{prefix}_pf_issued"]    = pf_issued
+        record[f"{prefix}_pf_useful"]    = pf_useful
+        record[f"{prefix}_pf_useless"]   = pf_useless
+        record[f"{prefix}_pf_total"]     = pf_useful + pf_useless
+
+    return record
+
+
 def parse_champsim_output(filepath: Path, caches: list) -> dict:
     """
     Parse a ChampSim .o<jobid> file.
@@ -230,14 +347,28 @@ def parse_champsim_output(filepath: Path, caches: list) -> dict:
         <prefix>_pf_total      - useful + useless
     """
     try:
-        text = filepath.read_text(errors="replace")
+        # Read only the portion after === Simulation === to avoid loading
+        # large debug preambles (e.g. Triangel prefetch_line spam) into memory
+        text = _read_after_simulation_marker(filepath)
     except OSError as e:
         print(f"  [WARN] Cannot read {filepath}: {e}", file=sys.stderr)
         return None
 
     blob = extract_json_blob(text)
     if blob is None:
-        print(f"  [WARN] No JSON blob found in {filepath}", file=sys.stderr)
+        # JSON absent — job likely hit the wall-clock limit and was killed
+        # before ChampSim wrote the final JSON block.  Try the text fallback.
+        result = _parse_text_fallback(text, caches)
+        if result is not None:
+            print(
+                f"  [INFO] {filepath.name}: no JSON blob — metrics parsed from text output",
+                file=sys.stderr,
+            )
+            return result
+        print(
+            f"  [WARN] {filepath.name}: no JSON blob and text parse also failed — skipping",
+            file=sys.stderr,
+        )
         return None
 
     sim  = blob[0]
@@ -537,19 +668,55 @@ def collect(date: str, run: int, repo: Path, caches: list, baseline: str = BASEL
             # ---- Pass 1: collect filenames & M/B-values -------------------
             # For flat (cpu) layout prefiltered_files is already set;
             # for nested (tinymlperf) layout scan bench_dir directly.
-            result_files_info = []
+            #
+            # Two filename conventions can coexist for the same run:
+            #   <trace>_bin:<pf>.o<jobid>   SLURM-named output file
+            #   <trace>_bin:<pf>             no-suffix output file
+            # Both match the regex and represent the same result.
+            # We deduplicate on (trace_stem, prefetcher), preferring the
+            # .o<jobid> file when both are present.
             file_iter = (
                 sorted(prefiltered_files)
                 if prefiltered_files is not None
                 else sorted(bench_dir.iterdir())
             )
+            # key: (trace_stem, prefetcher) -> (result_file, trace_M)
+            # key: (trace_stem, prefetcher) -> (result_file, trace_M, has_jobid, is_nonempty)
+            seen_keys: dict = {}
             for result_file in file_iter:
                 parsed = parse_result_filename(result_file.name)
                 if parsed is None:
                     continue
                 trace_stem, prefetcher = parsed
                 trace_M, _suffix = trace_num_and_suffix(trace_stem)
-                result_files_info.append((result_file, trace_stem, prefetcher, trace_M))
+                key          = (trace_stem, prefetcher)
+                has_jobid    = bool(re.search(r"\.o\d+$", result_file.name))
+                is_nonempty  = result_file.stat().st_size > 0
+                if key not in seen_keys:
+                    seen_keys[key] = (result_file, trace_M, has_jobid, is_nonempty)
+                else:
+                    _, _, existing_jobid, existing_nonempty = seen_keys[key]
+                    # Priority: non-empty > empty; within same emptiness, no-suffix > .o<jobid>
+                    # The no-suffix file is the direct ChampSim stdout redirect and is
+                    # always preferred over the SLURM .o copy when both are non-empty.
+                    better = (
+                        (is_nonempty and not existing_nonempty) or
+                        (is_nonempty == existing_nonempty and not has_jobid and existing_jobid)
+                    )
+                    if better:
+                        seen_keys[key] = (result_file, trace_M, has_jobid, is_nonempty)
+            # Warn once per skipped empty file with no non-empty counterpart
+            for (trace_stem, pf), (rf, tm, hj, nonempty) in seen_keys.items():
+                if not nonempty:
+                    print(
+                        f"  [SKIP] {rf.name}: file is empty — skipping",
+                        file=sys.stderr,
+                    )
+            result_files_info = [
+                (rf, trace_stem, pf, tm)
+                for (trace_stem, pf), (rf, tm, _, nonempty) in seen_keys.items()
+                if nonempty
+            ]
 
             if not result_files_info:
                 continue
