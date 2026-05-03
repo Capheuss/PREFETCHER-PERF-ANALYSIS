@@ -1,0 +1,1004 @@
+[VMEM] WARNING: physical memory size is smaller than virtual memory size.
+WARNING: option --warmup_instructions is deprecated. Use --warmup-instructions instead.
+WARNING: option --simulation_instructions is deprecated. Use --simulation-instructions instead.
+
+*** ChampSim Multicore Out-of-Order Simulator ***
+Warmup Instructions: 50000000
+Simulation Instructions: 200000000
+Number of CPUs: 1
+Page size: 4096
+
+Off-chip DRAM Size: 16 GiB Channels: 1 Width: 64-bit Data Rate: 3205 MT/s
+[ISB] useful prefetch at cl=49875103
+[ISB] useful prefetch at cl=49875105
+[ISB] useful prefetch at cl=48965650
+[ISB] useful prefetch at cl=48965651
+[ISB] useful prefetch at cl=80212314
+[ISB] useful prefetch at cl=80212315
+[ISB] useful prefetch at cl=161363147
+[ISB] useful prefetch at cl=161363148
+Heartbeat CPU 0 instructions: 10000002 cycles: 2804843 heartbeat IPC: 3.565 cumulative IPC: 3.565 (Simulation time: 00 hr 00 min 42 sec)
+[ISB] useful prefetch at cl=154215532
+[ISB] useful prefetch at cl=154215533
+[ISB] useful prefetch at cl=154215534
+[ISB] useful prefetch at cl=154215535
+[ISB] dbg ops=200000 useful=12 new_streams=127 conf_inc=35408 conf_dec=437 ps_hit=362970 ps_miss=168141 sp_hit=218422 sp_miss=100332 pf_attempts=218421 ok=218421 rej=0
+Heartbeat CPU 0 instructions: 20000006 cycles: 5603033 heartbeat IPC: 3.574 cumulative IPC: 3.569 (Simulation time: 00 hr 01 min 24 sec)
+Heartbeat CPU 0 instructions: 30000008 cycles: 8404774 heartbeat IPC: 3.569 cumulative IPC: 3.569 (Simulation time: 00 hr 02 min 07 sec)
+[ISB] dbg ops=400000 useful=12 new_streams=243 conf_inc=66830 conf_dec=814 ps_hit=722929 ps_miss=338433 sp_hit=406369 sp_miss=228741 pf_attempts=406368 ok=406368 rej=0
+Heartbeat CPU 0 instructions: 40000011 cycles: 11201875 heartbeat IPC: 3.575 cumulative IPC: 3.571 (Simulation time: 00 hr 02 min 49 sec)
+Warmup finished CPU 0 instructions: 50000001 cycles: 13998399 cumulative IPC: 3.572 (Simulation time: 00 hr 03 min 32 sec)
+Warmup complete CPU 0 instructions: 50000001 cycles: 13998399 cumulative IPC: 3.572 (Simulation time: 00 hr 03 min 32 sec)
+Heartbeat CPU 0 instructions: 50000011 cycles: 13998401 heartbeat IPC: 3.576 cumulative IPC: 5 (Simulation time: 00 hr 03 min 32 sec)
+[ISB] dbg ops=600000 useful=12 new_streams=320 conf_inc=98568 conf_dec=1126 ps_hit=1087957 ps_miss=511316 sp_hit=586357 sp_miss=369369 pf_attempts=586356 ok=586356 rej=0
+Heartbeat CPU 0 instructions: 60000015 cycles: 25339169 heartbeat IPC: 0.8818 cumulative IPC: 0.8818 (Simulation time: 00 hr 05 min 03 sec)
+Heartbeat CPU 0 instructions: 70000018 cycles: 36635081 heartbeat IPC: 0.8853 cumulative IPC: 0.8835 (Simulation time: 00 hr 06 min 34 sec)
+[ISB] useful prefetch at cl=192251018
+[ISB] useful prefetch at cl=192251021
+[ISB] useful prefetch at cl=192251063
+[ISB] useful prefetch at cl=192251069
+[ISB] useful prefetch at cl=192251070
+[ISB] useful prefetch at cl=81718091
+[ISB] useful prefetch at cl=81718092
+[ISB] useful prefetch at cl=81718094
+[ISB] dbg ops=800000 useful=20 new_streams=320 conf_inc=131696 conf_dec=1334 ps_hit=1468870 ps_miss=691713 sp_hit=747157 sp_miss=543101 pf_attempts=747156 ok=747156 rej=0
+[ISB] useful prefetch at cl=156724545
+[ISB] useful prefetch at cl=156724546
+[ISB] useful prefetch at cl=156724548
+[ISB] useful prefetch at cl=156724549
+[ISB] useful prefetch at cl=156724551
+[ISB] useful prefetch at cl=156724552
+[ISB] useful prefetch at cl=156724554
+[ISB] useful prefetch at cl=156724555
+[ISB] useful prefetch at cl=156724557
+[ISB] useful prefetch at cl=156724558
+[ISB] useful prefetch at cl=156724560
+[ISB] useful prefetch at cl=156724561
+[ISB] useful prefetch at cl=156724563
+[ISB] useful prefetch at cl=156724564
+[ISB] useful prefetch at cl=156724566
+[ISB] useful prefetch at cl=156724567
+[ISB] useful prefetch at cl=156724569
+[ISB] useful prefetch at cl=156724570
+[ISB] useful prefetch at cl=156724572
+[ISB] useful prefetch at cl=156724573
+[ISB] useful prefetch at cl=156724575
+[ISB] useful prefetch at cl=156724576
+[ISB] useful prefetch at cl=156724578
+[ISB] useful prefetch at cl=156724579
+[ISB] useful prefetch at cl=156724581
+[ISB] useful prefetch at cl=156724582
+[ISB] useful prefetch at cl=156724584
+[ISB] useful prefetch at cl=156724585
+[ISB] useful prefetch at cl=156724587
+[ISB] useful prefetch at cl=156724588
+[ISB] useful prefetch at cl=156724590
+[ISB] useful prefetch at cl=156724591
+[ISB] useful prefetch at cl=156724593
+[ISB] useful prefetch at cl=156724594
+[ISB] useful prefetch at cl=156724596
+[ISB] useful prefetch at cl=156724597
+[ISB] useful prefetch at cl=156724599
+[ISB] useful prefetch at cl=156724600
+[ISB] useful prefetch at cl=156724602
+[ISB] useful prefetch at cl=156724603
+[ISB] useful prefetch at cl=156724605
+[ISB] useful prefetch at cl=156724606
+[ISB] useful prefetch at cl=23462720
+[ISB] useful prefetch at cl=23462721
+[ISB] useful prefetch at cl=23462723
+[ISB] useful prefetch at cl=23462724
+[ISB] useful prefetch at cl=23462726
+[ISB] useful prefetch at cl=23462727
+[ISB] useful prefetch at cl=23462729
+[ISB] useful prefetch at cl=23462730
+[ISB] useful prefetch at cl=23462732
+[ISB] useful prefetch at cl=23462733
+[ISB] useful prefetch at cl=23462735
+[ISB] useful prefetch at cl=23462736
+[ISB] useful prefetch at cl=23462738
+[ISB] useful prefetch at cl=23462739
+[ISB] useful prefetch at cl=23462741
+[ISB] useful prefetch at cl=23462742
+[ISB] useful prefetch at cl=23462744
+[ISB] useful prefetch at cl=23462745
+[ISB] useful prefetch at cl=23462747
+[ISB] useful prefetch at cl=23462748
+[ISB] useful prefetch at cl=23462750
+[ISB] useful prefetch at cl=23462751
+[ISB] useful prefetch at cl=23462753
+[ISB] useful prefetch at cl=23462754
+[ISB] useful prefetch at cl=23462756
+[ISB] useful prefetch at cl=23462757
+[ISB] useful prefetch at cl=23462759
+[ISB] useful prefetch at cl=23462760
+[ISB] useful prefetch at cl=23462762
+[ISB] useful prefetch at cl=23462763
+[ISB] useful prefetch at cl=23462765
+[ISB] useful prefetch at cl=23462766
+[ISB] useful prefetch at cl=23462768
+[ISB] useful prefetch at cl=23462769
+[ISB] useful prefetch at cl=23462771
+[ISB] useful prefetch at cl=23462772
+[ISB] useful prefetch at cl=23462774
+[ISB] useful prefetch at cl=23462775
+[ISB] useful prefetch at cl=23462777
+[ISB] useful prefetch at cl=23462778
+[ISB] useful prefetch at cl=23462780
+[ISB] useful prefetch at cl=23462781
+[ISB] useful prefetch at cl=23462783
+[ISB] useful prefetch at cl=233274796
+[ISB] useful prefetch at cl=139995457
+[ISB] useful prefetch at cl=139995458
+[ISB] useful prefetch at cl=139995460
+[ISB] useful prefetch at cl=139995461
+[ISB] useful prefetch at cl=139995463
+[ISB] useful prefetch at cl=139995464
+[ISB] useful prefetch at cl=139995466
+[ISB] useful prefetch at cl=139995467
+[ISB] useful prefetch at cl=139995469
+[ISB] useful prefetch at cl=139995470
+[ISB] useful prefetch at cl=139995472
+[ISB] useful prefetch at cl=139995473
+[ISB] useful prefetch at cl=139995475
+[ISB] useful prefetch at cl=139995476
+[ISB] useful prefetch at cl=139995478
+[ISB] useful prefetch at cl=139995479
+[ISB] useful prefetch at cl=139995481
+[ISB] useful prefetch at cl=139995482
+[ISB] useful prefetch at cl=139995484
+[ISB] useful prefetch at cl=139995485
+[ISB] useful prefetch at cl=139995487
+[ISB] useful prefetch at cl=139995488
+[ISB] useful prefetch at cl=139995490
+[ISB] useful prefetch at cl=139995491
+[ISB] useful prefetch at cl=139995493
+[ISB] useful prefetch at cl=139995494
+[ISB] useful prefetch at cl=139995496
+[ISB] useful prefetch at cl=139995497
+[ISB] useful prefetch at cl=139995499
+[ISB] useful prefetch at cl=139995500
+[ISB] useful prefetch at cl=139995502
+[ISB] useful prefetch at cl=139995503
+[ISB] useful prefetch at cl=139995505
+[ISB] useful prefetch at cl=139995506
+[ISB] useful prefetch at cl=139995508
+[ISB] useful prefetch at cl=139995509
+[ISB] useful prefetch at cl=139995511
+[ISB] useful prefetch at cl=139995512
+[ISB] useful prefetch at cl=139995514
+[ISB] useful prefetch at cl=139995515
+[ISB] useful prefetch at cl=139995517
+[ISB] useful prefetch at cl=139995518
+Heartbeat CPU 0 instructions: 80000018 cycles: 47983027 heartbeat IPC: 0.8812 cumulative IPC: 0.8828 (Simulation time: 00 hr 08 min 05 sec)
+[ISB] useful prefetch at cl=96803777
+[ISB] useful prefetch at cl=96803778
+[ISB] useful prefetch at cl=96803780
+[ISB] useful prefetch at cl=96803781
+[ISB] useful prefetch at cl=96803783
+[ISB] useful prefetch at cl=96803784
+[ISB] useful prefetch at cl=96803786
+[ISB] useful prefetch at cl=96803787
+[ISB] useful prefetch at cl=96803789
+[ISB] useful prefetch at cl=96803790
+[ISB] useful prefetch at cl=96803792
+[ISB] useful prefetch at cl=96803793
+[ISB] useful prefetch at cl=96803795
+[ISB] useful prefetch at cl=96803796
+[ISB] useful prefetch at cl=96803798
+[ISB] useful prefetch at cl=96803799
+[ISB] useful prefetch at cl=96803801
+[ISB] useful prefetch at cl=96803802
+[ISB] useful prefetch at cl=96803804
+[ISB] useful prefetch at cl=96803805
+[ISB] useful prefetch at cl=96803807
+[ISB] useful prefetch at cl=96803808
+[ISB] useful prefetch at cl=96803810
+[ISB] useful prefetch at cl=96803811
+[ISB] useful prefetch at cl=96803813
+[ISB] useful prefetch at cl=96803814
+[ISB] useful prefetch at cl=96803816
+[ISB] useful prefetch at cl=96803817
+[ISB] useful prefetch at cl=96803819
+[ISB] useful prefetch at cl=96803820
+[ISB] useful prefetch at cl=96803822
+[ISB] useful prefetch at cl=96803823
+[ISB] useful prefetch at cl=96803825
+[ISB] useful prefetch at cl=96803826
+[ISB] useful prefetch at cl=96803828
+[ISB] useful prefetch at cl=96803829
+[ISB] useful prefetch at cl=96803831
+[ISB] useful prefetch at cl=96803832
+[ISB] useful prefetch at cl=96803834
+[ISB] useful prefetch at cl=96803835
+[ISB] useful prefetch at cl=96803837
+[ISB] useful prefetch at cl=96803838
+[ISB] useful prefetch at cl=182921345
+[ISB] useful prefetch at cl=182921346
+[ISB] useful prefetch at cl=182921348
+[ISB] useful prefetch at cl=182921349
+[ISB] useful prefetch at cl=182921351
+[ISB] useful prefetch at cl=182921352
+[ISB] useful prefetch at cl=182921354
+[ISB] useful prefetch at cl=182921355
+[ISB] useful prefetch at cl=182921357
+[ISB] useful prefetch at cl=182921358
+[ISB] useful prefetch at cl=182921360
+Heartbeat CPU 0 instructions: 90000019 cycles: 59337552 heartbeat IPC: 0.8807 cumulative IPC: 0.8822 (Simulation time: 00 hr 09 min 37 sec)
+[ISB] useful prefetch at cl=221764575
+[ISB] useful prefetch at cl=221764576
+[ISB] useful prefetch at cl=221764578
+[ISB] useful prefetch at cl=221764579
+[ISB] useful prefetch at cl=221764581
+[ISB] useful prefetch at cl=221764582
+[ISB] useful prefetch at cl=221764584
+[ISB] useful prefetch at cl=221764585
+[ISB] useful prefetch at cl=221764587
+[ISB] useful prefetch at cl=221764588
+[ISB] useful prefetch at cl=221764590
+[ISB] useful prefetch at cl=221764591
+[ISB] useful prefetch at cl=221764593
+[ISB] useful prefetch at cl=221764594
+[ISB] useful prefetch at cl=221764596
+[ISB] useful prefetch at cl=221764597
+[ISB] useful prefetch at cl=221764599
+[ISB] useful prefetch at cl=221764600
+[ISB] useful prefetch at cl=221764602
+[ISB] useful prefetch at cl=221764603
+[ISB] useful prefetch at cl=221764605
+[ISB] useful prefetch at cl=221764606
+[ISB] dbg ops=1000000 useful=223 new_streams=320 conf_inc=164592 conf_dec=1526 ps_hit=1849413 ps_miss=872311 sp_hit=918904 sp_miss=705248 pf_attempts=918903 ok=918903 rej=0
+[ISB] useful prefetch at cl=227441551
+[ISB] useful prefetch at cl=227441552
+[ISB] useful prefetch at cl=227441554
+[ISB] useful prefetch at cl=227441555
+[ISB] useful prefetch at cl=227441562
+[ISB] useful prefetch at cl=227441563
+[ISB] useful prefetch at cl=227441573
+[ISB] useful prefetch at cl=227441574
+[ISB] useful prefetch at cl=227441587
+[ISB] useful prefetch at cl=147691585
+[ISB] useful prefetch at cl=147691586
+[ISB] useful prefetch at cl=147691588
+[ISB] useful prefetch at cl=147691589
+[ISB] useful prefetch at cl=147691591
+[ISB] useful prefetch at cl=147691592
+[ISB] useful prefetch at cl=147691594
+[ISB] useful prefetch at cl=147691595
+[ISB] useful prefetch at cl=147691597
+[ISB] useful prefetch at cl=147691598
+[ISB] useful prefetch at cl=147691600
+[ISB] useful prefetch at cl=147691601
+[ISB] useful prefetch at cl=147691603
+[ISB] useful prefetch at cl=147691604
+[ISB] useful prefetch at cl=147691606
+[ISB] useful prefetch at cl=147691607
+[ISB] useful prefetch at cl=147691609
+[ISB] useful prefetch at cl=147691610
+[ISB] useful prefetch at cl=147691612
+[ISB] useful prefetch at cl=147691613
+[ISB] useful prefetch at cl=147691615
+[ISB] useful prefetch at cl=147691616
+[ISB] useful prefetch at cl=147691618
+[ISB] useful prefetch at cl=147691619
+[ISB] useful prefetch at cl=147691621
+[ISB] useful prefetch at cl=147691622
+[ISB] useful prefetch at cl=147691624
+[ISB] useful prefetch at cl=147691625
+[ISB] useful prefetch at cl=147691627
+[ISB] useful prefetch at cl=147691628
+[ISB] useful prefetch at cl=147691630
+[ISB] useful prefetch at cl=147691631
+[ISB] useful prefetch at cl=147691633
+[ISB] useful prefetch at cl=147691634
+[ISB] useful prefetch at cl=147691636
+[ISB] useful prefetch at cl=147691637
+[ISB] useful prefetch at cl=147691639
+[ISB] useful prefetch at cl=147691640
+[ISB] useful prefetch at cl=147691642
+[ISB] useful prefetch at cl=147691643
+[ISB] useful prefetch at cl=147691645
+[ISB] useful prefetch at cl=147691646
+[ISB] useful prefetch at cl=134278016
+[ISB] useful prefetch at cl=134278017
+[ISB] useful prefetch at cl=134278019
+[ISB] useful prefetch at cl=134278020
+[ISB] useful prefetch at cl=134278022
+[ISB] useful prefetch at cl=134278023
+[ISB] useful prefetch at cl=134278025
+[ISB] useful prefetch at cl=134278026
+[ISB] useful prefetch at cl=134278028
+[ISB] useful prefetch at cl=134278029
+[ISB] useful prefetch at cl=134278031
+[ISB] useful prefetch at cl=134278032
+[ISB] useful prefetch at cl=134278034
+[ISB] useful prefetch at cl=134278035
+[ISB] useful prefetch at cl=134278042
+[ISB] useful prefetch at cl=134278043
+[ISB] useful prefetch at cl=134278053
+[ISB] useful prefetch at cl=134278054
+[ISB] useful prefetch at cl=134278067
+[ISB] useful prefetch at cl=134278068
+[ISB] useful prefetch at cl=79885377
+[ISB] useful prefetch at cl=79885378
+[ISB] useful prefetch at cl=79885380
+[ISB] useful prefetch at cl=79885381
+[ISB] useful prefetch at cl=79885383
+[ISB] useful prefetch at cl=79885384
+[ISB] useful prefetch at cl=79885386
+[ISB] useful prefetch at cl=79885387
+[ISB] useful prefetch at cl=79885389
+[ISB] useful prefetch at cl=79885390
+[ISB] useful prefetch at cl=79885392
+[ISB] useful prefetch at cl=79885393
+[ISB] useful prefetch at cl=79885395
+[ISB] useful prefetch at cl=79885396
+[ISB] useful prefetch at cl=79885398
+[ISB] useful prefetch at cl=79885399
+[ISB] useful prefetch at cl=79885401
+[ISB] useful prefetch at cl=79885402
+[ISB] useful prefetch at cl=79885404
+[ISB] useful prefetch at cl=79885405
+[ISB] useful prefetch at cl=79885407
+[ISB] useful prefetch at cl=79885408
+[ISB] useful prefetch at cl=79885410
+[ISB] useful prefetch at cl=79885411
+[ISB] useful prefetch at cl=79885413
+[ISB] useful prefetch at cl=79885414
+[ISB] useful prefetch at cl=79885416
+[ISB] useful prefetch at cl=79885417
+[ISB] useful prefetch at cl=79885419
+[ISB] useful prefetch at cl=79885420
+[ISB] useful prefetch at cl=79885422
+[ISB] useful prefetch at cl=79885423
+[ISB] useful prefetch at cl=79885425
+[ISB] useful prefetch at cl=79885426
+[ISB] useful prefetch at cl=79885428
+[ISB] useful prefetch at cl=79885429
+[ISB] useful prefetch at cl=79885431
+[ISB] useful prefetch at cl=79885432
+[ISB] useful prefetch at cl=79885434
+[ISB] useful prefetch at cl=79885435
+[ISB] useful prefetch at cl=79885437
+[ISB] useful prefetch at cl=79885438
+Heartbeat CPU 0 instructions: 100000020 cycles: 70750355 heartbeat IPC: 0.8762 cumulative IPC: 0.881 (Simulation time: 00 hr 11 min 08 sec)
+[ISB] useful prefetch at cl=196763713
+[ISB] useful prefetch at cl=196763714
+[ISB] useful prefetch at cl=196763716
+[ISB] useful prefetch at cl=196763717
+[ISB] useful prefetch at cl=196763719
+[ISB] useful prefetch at cl=196763720
+[ISB] useful prefetch at cl=196763722
+[ISB] useful prefetch at cl=196763723
+[ISB] useful prefetch at cl=196763725
+[ISB] useful prefetch at cl=196763726
+[ISB] useful prefetch at cl=196763728
+[ISB] useful prefetch at cl=196763729
+[ISB] useful prefetch at cl=196763731
+[ISB] useful prefetch at cl=196763732
+[ISB] useful prefetch at cl=196763734
+[ISB] useful prefetch at cl=196763735
+[ISB] useful prefetch at cl=196763737
+[ISB] useful prefetch at cl=196763738
+[ISB] useful prefetch at cl=196763740
+[ISB] useful prefetch at cl=196763741
+[ISB] useful prefetch at cl=196763743
+[ISB] useful prefetch at cl=196763744
+[ISB] useful prefetch at cl=196763746
+[ISB] useful prefetch at cl=196763747
+[ISB] useful prefetch at cl=196763749
+[ISB] useful prefetch at cl=196763750
+[ISB] useful prefetch at cl=196763752
+[ISB] useful prefetch at cl=196763753
+[ISB] useful prefetch at cl=196763755
+[ISB] useful prefetch at cl=196763756
+[ISB] useful prefetch at cl=196763758
+[ISB] useful prefetch at cl=196763759
+[ISB] useful prefetch at cl=196763761
+[ISB] useful prefetch at cl=196763762
+[ISB] useful prefetch at cl=196763764
+[ISB] useful prefetch at cl=196763765
+[ISB] useful prefetch at cl=196763767
+[ISB] useful prefetch at cl=196763768
+[ISB] useful prefetch at cl=196763770
+[ISB] useful prefetch at cl=196763771
+[ISB] useful prefetch at cl=196763773
+[ISB] useful prefetch at cl=196763774
+[ISB] useful prefetch at cl=18007243
+[ISB] useful prefetch at cl=18007251
+[ISB] useful prefetch at cl=207830024
+[ISB] useful prefetch at cl=64175687
+[ISB] useful prefetch at cl=64175688
+[ISB] useful prefetch at cl=64175709
+[ISB] useful prefetch at cl=64175710
+[ISB] useful prefetch at cl=64175731
+Heartbeat CPU 0 instructions: 110000023 cycles: 82131334 heartbeat IPC: 0.8787 cumulative IPC: 0.8806 (Simulation time: 00 hr 12 min 40 sec)
+[ISB] dbg ops=1200000 useful=386 new_streams=320 conf_inc=197272 conf_dec=1730 ps_hit=2231018 ps_miss=1052979 sp_hit=1076090 sp_miss=884328 pf_attempts=1076089 ok=1076089 rej=0
+[ISB] useful prefetch at cl=155867093
+[ISB] useful prefetch at cl=155867094
+[ISB] useful prefetch at cl=155867096
+[ISB] useful prefetch at cl=155867097
+[ISB] useful prefetch at cl=155867099
+[ISB] useful prefetch at cl=155867100
+[ISB] useful prefetch at cl=155867102
+[ISB] useful prefetch at cl=155867103
+[ISB] useful prefetch at cl=155867105
+[ISB] useful prefetch at cl=155867106
+[ISB] useful prefetch at cl=155867108
+[ISB] useful prefetch at cl=155867109
+[ISB] useful prefetch at cl=155867111
+[ISB] useful prefetch at cl=155867112
+[ISB] useful prefetch at cl=155867114
+[ISB] useful prefetch at cl=155867115
+[ISB] useful prefetch at cl=155867117
+[ISB] useful prefetch at cl=155867118
+[ISB] useful prefetch at cl=155867120
+[ISB] useful prefetch at cl=155867121
+[ISB] useful prefetch at cl=155867123
+[ISB] useful prefetch at cl=155867124
+[ISB] useful prefetch at cl=155867126
+[ISB] useful prefetch at cl=155867127
+[ISB] useful prefetch at cl=155867129
+[ISB] useful prefetch at cl=155867130
+[ISB] useful prefetch at cl=155867132
+[ISB] useful prefetch at cl=155867133
+[ISB] useful prefetch at cl=155867135
+[ISB] useful prefetch at cl=229791121
+Heartbeat CPU 0 instructions: 120000023 cycles: 93542268 heartbeat IPC: 0.8764 cumulative IPC: 0.88 (Simulation time: 00 hr 14 min 11 sec)
+[ISB] useful prefetch at cl=21200193
+[ISB] useful prefetch at cl=21200194
+[ISB] useful prefetch at cl=21200196
+[ISB] useful prefetch at cl=21200197
+[ISB] useful prefetch at cl=21200199
+[ISB] useful prefetch at cl=21200200
+[ISB] useful prefetch at cl=21200202
+[ISB] useful prefetch at cl=21200203
+[ISB] useful prefetch at cl=21200205
+[ISB] useful prefetch at cl=21200206
+[ISB] useful prefetch at cl=21200208
+[ISB] useful prefetch at cl=21200209
+[ISB] useful prefetch at cl=21200211
+[ISB] useful prefetch at cl=21200212
+[ISB] useful prefetch at cl=21200214
+[ISB] useful prefetch at cl=21200215
+[ISB] useful prefetch at cl=21200217
+[ISB] useful prefetch at cl=21200218
+[ISB] useful prefetch at cl=21200220
+[ISB] useful prefetch at cl=21200221
+[ISB] useful prefetch at cl=21200223
+[ISB] useful prefetch at cl=21200224
+[ISB] useful prefetch at cl=21200226
+[ISB] useful prefetch at cl=21200227
+[ISB] useful prefetch at cl=21200229
+[ISB] useful prefetch at cl=21200230
+[ISB] useful prefetch at cl=21200232
+[ISB] useful prefetch at cl=21200233
+[ISB] useful prefetch at cl=21200235
+[ISB] useful prefetch at cl=21200236
+[ISB] useful prefetch at cl=21200238
+[ISB] useful prefetch at cl=21200239
+[ISB] useful prefetch at cl=21200241
+[ISB] useful prefetch at cl=21200242
+[ISB] useful prefetch at cl=21200244
+[ISB] useful prefetch at cl=21200245
+[ISB] useful prefetch at cl=21200247
+[ISB] useful prefetch at cl=21200248
+[ISB] useful prefetch at cl=21200250
+[ISB] useful prefetch at cl=21200251
+[ISB] useful prefetch at cl=21200253
+[ISB] useful prefetch at cl=21200254
+[ISB] useful prefetch at cl=195733009
+[ISB] useful prefetch at cl=195733028
+[ISB] useful prefetch at cl=195733029
+[ISB] useful prefetch at cl=195733052
+[ISB] useful prefetch at cl=69695377
+[ISB] useful prefetch at cl=69695383
+[ISB] useful prefetch at cl=69695384
+[ISB] useful prefetch at cl=69695386
+Heartbeat CPU 0 instructions: 130000024 cycles: 104882006 heartbeat IPC: 0.8819 cumulative IPC: 0.8802 (Simulation time: 00 hr 15 min 43 sec)
+[ISB] dbg ops=1400000 useful=466 new_streams=320 conf_inc=230092 conf_dec=1928 ps_hit=2612818 ps_miss=1233582 sp_hit=1214024 sp_miss=1082900 pf_attempts=1214023 ok=1214023 rej=0
+[ISB] useful prefetch at cl=112267521
+[ISB] useful prefetch at cl=112267522
+[ISB] useful prefetch at cl=112267524
+[ISB] useful prefetch at cl=112267525
+[ISB] useful prefetch at cl=112267527
+[ISB] useful prefetch at cl=112267528
+[ISB] useful prefetch at cl=112267530
+[ISB] useful prefetch at cl=112267531
+[ISB] useful prefetch at cl=112267533
+[ISB] useful prefetch at cl=112267534
+[ISB] useful prefetch at cl=112267536
+[ISB] useful prefetch at cl=112267537
+[ISB] useful prefetch at cl=112267539
+[ISB] useful prefetch at cl=112267540
+[ISB] useful prefetch at cl=112267542
+[ISB] useful prefetch at cl=112267543
+[ISB] useful prefetch at cl=112267545
+[ISB] useful prefetch at cl=112267546
+[ISB] useful prefetch at cl=112267548
+[ISB] useful prefetch at cl=112267549
+[ISB] useful prefetch at cl=112267551
+[ISB] useful prefetch at cl=112267552
+[ISB] useful prefetch at cl=112267554
+[ISB] useful prefetch at cl=112267555
+[ISB] useful prefetch at cl=112267557
+[ISB] useful prefetch at cl=112267558
+[ISB] useful prefetch at cl=112267560
+[ISB] useful prefetch at cl=112267561
+[ISB] useful prefetch at cl=112267563
+[ISB] useful prefetch at cl=112267564
+[ISB] useful prefetch at cl=112267566
+[ISB] useful prefetch at cl=112267567
+[ISB] useful prefetch at cl=112267569
+[ISB] useful prefetch at cl=112267570
+[ISB] useful prefetch at cl=112267572
+[ISB] useful prefetch at cl=112267573
+[ISB] useful prefetch at cl=112267575
+[ISB] useful prefetch at cl=112267576
+[ISB] useful prefetch at cl=112267578
+[ISB] useful prefetch at cl=112267579
+[ISB] useful prefetch at cl=112267581
+[ISB] useful prefetch at cl=112267582
+[ISB] useful prefetch at cl=145006657
+[ISB] useful prefetch at cl=145006658
+[ISB] useful prefetch at cl=145006660
+[ISB] useful prefetch at cl=145006661
+[ISB] useful prefetch at cl=145006663
+[ISB] useful prefetch at cl=145006664
+[ISB] useful prefetch at cl=145006666
+[ISB] useful prefetch at cl=145006667
+[ISB] useful prefetch at cl=145006669
+[ISB] useful prefetch at cl=145006670
+[ISB] useful prefetch at cl=145006672
+[ISB] useful prefetch at cl=145006673
+[ISB] useful prefetch at cl=145006675
+[ISB] useful prefetch at cl=145006676
+[ISB] useful prefetch at cl=145006678
+[ISB] useful prefetch at cl=145006679
+[ISB] useful prefetch at cl=145006681
+[ISB] useful prefetch at cl=145006682
+[ISB] useful prefetch at cl=145006684
+[ISB] useful prefetch at cl=145006685
+[ISB] useful prefetch at cl=145006687
+[ISB] useful prefetch at cl=145006688
+[ISB] useful prefetch at cl=145006690
+[ISB] useful prefetch at cl=145006691
+[ISB] useful prefetch at cl=145006693
+[ISB] useful prefetch at cl=145006694
+[ISB] useful prefetch at cl=145006696
+[ISB] useful prefetch at cl=145006697
+[ISB] useful prefetch at cl=145006699
+[ISB] useful prefetch at cl=145006700
+[ISB] useful prefetch at cl=145006702
+[ISB] useful prefetch at cl=145006703
+[ISB] useful prefetch at cl=145006705
+[ISB] useful prefetch at cl=145006706
+[ISB] useful prefetch at cl=145006708
+[ISB] useful prefetch at cl=145006709
+[ISB] useful prefetch at cl=145006711
+[ISB] useful prefetch at cl=145006712
+[ISB] useful prefetch at cl=145006714
+[ISB] useful prefetch at cl=145006715
+[ISB] useful prefetch at cl=145006717
+[ISB] useful prefetch at cl=145006718
+[ISB] useful prefetch at cl=187656256
+[ISB] useful prefetch at cl=187656257
+[ISB] useful prefetch at cl=187656259
+[ISB] useful prefetch at cl=187656260
+[ISB] useful prefetch at cl=187656262
+[ISB] useful prefetch at cl=187656263
+[ISB] useful prefetch at cl=187656265
+[ISB] useful prefetch at cl=187656266
+[ISB] useful prefetch at cl=187656268
+[ISB] useful prefetch at cl=187656269
+[ISB] useful prefetch at cl=187656271
+[ISB] useful prefetch at cl=187656272
+[ISB] useful prefetch at cl=187656274
+[ISB] useful prefetch at cl=187656275
+[ISB] useful prefetch at cl=187656277
+[ISB] useful prefetch at cl=187656278
+[ISB] useful prefetch at cl=187656280
+[ISB] useful prefetch at cl=187656281
+[ISB] useful prefetch at cl=187656283
+[ISB] useful prefetch at cl=187656284
+[ISB] useful prefetch at cl=187656286
+[ISB] useful prefetch at cl=187656287
+[ISB] useful prefetch at cl=187656289
+[ISB] useful prefetch at cl=187656290
+[ISB] useful prefetch at cl=187656292
+[ISB] useful prefetch at cl=187656293
+[ISB] useful prefetch at cl=187656295
+[ISB] useful prefetch at cl=187656296
+[ISB] useful prefetch at cl=187656298
+[ISB] useful prefetch at cl=187656299
+[ISB] useful prefetch at cl=187656301
+[ISB] useful prefetch at cl=187656302
+[ISB] useful prefetch at cl=187656304
+[ISB] useful prefetch at cl=187656305
+[ISB] useful prefetch at cl=187656307
+[ISB] useful prefetch at cl=187656308
+[ISB] useful prefetch at cl=187656310
+[ISB] useful prefetch at cl=187656311
+[ISB] useful prefetch at cl=187656313
+[ISB] useful prefetch at cl=187656314
+[ISB] useful prefetch at cl=187656316
+[ISB] useful prefetch at cl=187656317
+[ISB] useful prefetch at cl=187656319
+Heartbeat CPU 0 instructions: 140000025 cycles: 116216668 heartbeat IPC: 0.8822 cumulative IPC: 0.8805 (Simulation time: 00 hr 17 min 14 sec)
+Heartbeat CPU 0 instructions: 150000028 cycles: 127483728 heartbeat IPC: 0.8875 cumulative IPC: 0.8812 (Simulation time: 00 hr 18 min 45 sec)
+[ISB] useful prefetch at cl=214233858
+[ISB] useful prefetch at cl=214233859
+[ISB] useful prefetch at cl=214233861
+[ISB] useful prefetch at cl=214233862
+[ISB] useful prefetch at cl=214233864
+[ISB] useful prefetch at cl=214233865
+[ISB] useful prefetch at cl=214233867
+[ISB] useful prefetch at cl=214233868
+[ISB] useful prefetch at cl=214233870
+[ISB] useful prefetch at cl=214233871
+[ISB] useful prefetch at cl=214233873
+[ISB] useful prefetch at cl=214233874
+[ISB] useful prefetch at cl=214233876
+[ISB] useful prefetch at cl=214233877
+[ISB] useful prefetch at cl=214233879
+[ISB] useful prefetch at cl=214233880
+[ISB] useful prefetch at cl=214233882
+[ISB] useful prefetch at cl=214233883
+[ISB] useful prefetch at cl=214233885
+[ISB] useful prefetch at cl=214233886
+[ISB] useful prefetch at cl=214233888
+[ISB] useful prefetch at cl=214233889
+[ISB] useful prefetch at cl=214233891
+[ISB] useful prefetch at cl=214233892
+[ISB] useful prefetch at cl=214233894
+[ISB] useful prefetch at cl=214233895
+[ISB] useful prefetch at cl=214233897
+[ISB] useful prefetch at cl=214233898
+[ISB] useful prefetch at cl=214233912
+[ISB] useful prefetch at cl=214233913
+[ISB] dbg ops=1600000 useful=623 new_streams=320 conf_inc=262790 conf_dec=2126 ps_hit=2993582 ps_miss=1414254 sp_hit=1351536 sp_miss=1279944 pf_attempts=1351535 ok=1351535 rej=0
+[ISB] useful prefetch at cl=142443286
+[ISB] useful prefetch at cl=142443300
+[ISB] useful prefetch at cl=142443308
+[ISB] useful prefetch at cl=142443327
+[ISB] useful prefetch at cl=189180993
+[ISB] useful prefetch at cl=189180994
+[ISB] useful prefetch at cl=189180996
+Heartbeat CPU 0 instructions: 160000029 cycles: 138730892 heartbeat IPC: 0.8891 cumulative IPC: 0.8819 (Simulation time: 00 hr 20 min 16 sec)
+[ISB] useful prefetch at cl=247964570
+[ISB] useful prefetch at cl=246410481
+[ISB] useful prefetch at cl=246410482
+[ISB] useful prefetch at cl=246410484
+[ISB] useful prefetch at cl=246410485
+[ISB] useful prefetch at cl=246410487
+[ISB] useful prefetch at cl=246410488
+[ISB] useful prefetch at cl=246410490
+[ISB] useful prefetch at cl=246410491
+[ISB] useful prefetch at cl=246410493
+[ISB] useful prefetch at cl=246410494
+[ISB] useful prefetch at cl=149838017
+[ISB] useful prefetch at cl=149838072
+Heartbeat CPU 0 instructions: 170000032 cycles: 150040062 heartbeat IPC: 0.8842 cumulative IPC: 0.8821 (Simulation time: 00 hr 21 min 46 sec)
+[ISB] dbg ops=1800000 useful=643 new_streams=320 conf_inc=295442 conf_dec=2326 ps_hit=3374470 ps_miss=1594975 sp_hit=1488012 sp_miss=1478286 pf_attempts=1488011 ok=1488011 rej=0
+Heartbeat CPU 0 instructions: 180000035 cycles: 161437647 heartbeat IPC: 0.8774 cumulative IPC: 0.8817 (Simulation time: 00 hr 23 min 18 sec)
+[ISB] useful prefetch at cl=93092926
+[ISB] useful prefetch at cl=93092927
+[ISB] dbg ops=2000000 useful=645 new_streams=320 conf_inc=328120 conf_dec=2526 ps_hit=3756637 ps_miss=1775756 sp_hit=1624183 sp_miss=1679319 pf_attempts=1624182 ok=1624182 rej=0
+Heartbeat CPU 0 instructions: 190000037 cycles: 172673408 heartbeat IPC: 0.89 cumulative IPC: 0.8823 (Simulation time: 00 hr 24 min 49 sec)
+[ISB] useful prefetch at cl=179575202
+[ISB] useful prefetch at cl=179575203
+[ISB] useful prefetch at cl=179575205
+[ISB] useful prefetch at cl=179575206
+[ISB] useful prefetch at cl=179575208
+[ISB] useful prefetch at cl=179575209
+[ISB] useful prefetch at cl=179575211
+[ISB] useful prefetch at cl=179575212
+[ISB] useful prefetch at cl=179575214
+[ISB] useful prefetch at cl=179575215
+[ISB] useful prefetch at cl=179575217
+[ISB] useful prefetch at cl=179575218
+[ISB] useful prefetch at cl=179575220
+[ISB] useful prefetch at cl=179575221
+[ISB] useful prefetch at cl=179575223
+[ISB] useful prefetch at cl=179575224
+[ISB] useful prefetch at cl=179575226
+[ISB] useful prefetch at cl=179575227
+[ISB] useful prefetch at cl=179575229
+[ISB] useful prefetch at cl=179575230
+[ISB] useful prefetch at cl=162671040
+[ISB] useful prefetch at cl=162671041
+[ISB] useful prefetch at cl=162671043
+[ISB] useful prefetch at cl=162671044
+[ISB] useful prefetch at cl=162671046
+[ISB] useful prefetch at cl=162671047
+[ISB] useful prefetch at cl=162671049
+[ISB] useful prefetch at cl=162671050
+[ISB] useful prefetch at cl=162671052
+[ISB] useful prefetch at cl=162671053
+[ISB] useful prefetch at cl=162671055
+[ISB] useful prefetch at cl=162671056
+[ISB] useful prefetch at cl=162671058
+[ISB] useful prefetch at cl=162671059
+[ISB] useful prefetch at cl=162671061
+[ISB] useful prefetch at cl=162671062
+[ISB] useful prefetch at cl=162671064
+[ISB] useful prefetch at cl=162671065
+[ISB] useful prefetch at cl=162671067
+[ISB] useful prefetch at cl=162671068
+[ISB] useful prefetch at cl=162671070
+[ISB] useful prefetch at cl=162671071
+[ISB] useful prefetch at cl=162671073
+[ISB] useful prefetch at cl=162671074
+[ISB] useful prefetch at cl=162671076
+[ISB] useful prefetch at cl=162671077
+[ISB] useful prefetch at cl=162671079
+[ISB] useful prefetch at cl=162671080
+[ISB] useful prefetch at cl=162671082
+[ISB] useful prefetch at cl=162671083
+[ISB] useful prefetch at cl=162671085
+[ISB] useful prefetch at cl=162671086
+[ISB] useful prefetch at cl=162671088
+[ISB] useful prefetch at cl=162671089
+[ISB] useful prefetch at cl=162671091
+[ISB] useful prefetch at cl=162671092
+[ISB] useful prefetch at cl=162671094
+[ISB] useful prefetch at cl=162671095
+[ISB] useful prefetch at cl=162671097
+[ISB] useful prefetch at cl=162671098
+[ISB] useful prefetch at cl=162671100
+[ISB] useful prefetch at cl=162671101
+[ISB] useful prefetch at cl=162671103
+[ISB] useful prefetch at cl=61449664
+[ISB] useful prefetch at cl=61449666
+[ISB] useful prefetch at cl=61449667
+[ISB] useful prefetch at cl=61449669
+[ISB] useful prefetch at cl=61449670
+[ISB] useful prefetch at cl=61449672
+[ISB] useful prefetch at cl=61449673
+[ISB] useful prefetch at cl=61449675
+[ISB] useful prefetch at cl=61449676
+[ISB] useful prefetch at cl=61449678
+[ISB] useful prefetch at cl=61449679
+[ISB] useful prefetch at cl=61449681
+[ISB] useful prefetch at cl=61449682
+[ISB] useful prefetch at cl=61449684
+[ISB] useful prefetch at cl=61449685
+[ISB] useful prefetch at cl=61449687
+[ISB] useful prefetch at cl=61449688
+[ISB] useful prefetch at cl=61449690
+[ISB] useful prefetch at cl=61449691
+[ISB] useful prefetch at cl=61449693
+Heartbeat CPU 0 instructions: 200000039 cycles: 184001308 heartbeat IPC: 0.8828 cumulative IPC: 0.8823 (Simulation time: 00 hr 26 min 20 sec)
+[ISB] useful prefetch at cl=21318028
+[ISB] useful prefetch at cl=21318029
+[ISB] useful prefetch at cl=21318068
+[ISB] useful prefetch at cl=178330433
+[ISB] useful prefetch at cl=178330434
+[ISB] useful prefetch at cl=178330436
+[ISB] useful prefetch at cl=178330437
+[ISB] useful prefetch at cl=178330439
+[ISB] useful prefetch at cl=178330440
+[ISB] useful prefetch at cl=178330442
+[ISB] useful prefetch at cl=178330443
+[ISB] useful prefetch at cl=178330445
+[ISB] useful prefetch at cl=178330446
+[ISB] useful prefetch at cl=178330448
+[ISB] useful prefetch at cl=178330449
+[ISB] useful prefetch at cl=178330451
+[ISB] useful prefetch at cl=178330452
+[ISB] useful prefetch at cl=178330454
+[ISB] useful prefetch at cl=178330455
+[ISB] useful prefetch at cl=178330457
+[ISB] useful prefetch at cl=178330458
+[ISB] useful prefetch at cl=178330460
+[ISB] useful prefetch at cl=178330461
+[ISB] useful prefetch at cl=178330463
+[ISB] useful prefetch at cl=178330464
+[ISB] useful prefetch at cl=178330466
+[ISB] useful prefetch at cl=178330467
+[ISB] useful prefetch at cl=178330469
+[ISB] useful prefetch at cl=178330470
+[ISB] useful prefetch at cl=178330472
+[ISB] useful prefetch at cl=178330473
+[ISB] useful prefetch at cl=178330475
+[ISB] useful prefetch at cl=178330476
+[ISB] useful prefetch at cl=178330478
+[ISB] useful prefetch at cl=178330479
+[ISB] useful prefetch at cl=178330481
+[ISB] useful prefetch at cl=178330482
+[ISB] useful prefetch at cl=178330484
+[ISB] useful prefetch at cl=178330485
+[ISB] useful prefetch at cl=178330487
+[ISB] useful prefetch at cl=178330488
+[ISB] useful prefetch at cl=178330490
+[ISB] useful prefetch at cl=178330491
+[ISB] dbg ops=2200000 useful=771 new_streams=320 conf_inc=360788 conf_dec=2718 ps_hit=4138206 ps_miss=1956433 sp_hit=1760217 sp_miss=1879565 pf_attempts=1760216 ok=1760216 rej=0
+Heartbeat CPU 0 instructions: 210000040 cycles: 195284977 heartbeat IPC: 0.8862 cumulative IPC: 0.8826 (Simulation time: 00 hr 27 min 51 sec)
+[ISB] useful prefetch at cl=105038657
+[ISB] useful prefetch at cl=105038658
+[ISB] useful prefetch at cl=105038660
+[ISB] useful prefetch at cl=105038661
+[ISB] useful prefetch at cl=105038663
+[ISB] useful prefetch at cl=105038664
+[ISB] useful prefetch at cl=105038666
+[ISB] useful prefetch at cl=233215481
+Heartbeat CPU 0 instructions: 220000041 cycles: 206621669 heartbeat IPC: 0.8821 cumulative IPC: 0.8826 (Simulation time: 00 hr 29 min 22 sec)
+[ISB] useful prefetch at cl=172363137
+[ISB] useful prefetch at cl=172363138
+[ISB] useful prefetch at cl=172363140
+[ISB] useful prefetch at cl=172363141
+[ISB] useful prefetch at cl=172363143
+[ISB] useful prefetch at cl=172363144
+[ISB] useful prefetch at cl=172363146
+[ISB] useful prefetch at cl=172363147
+[ISB] useful prefetch at cl=172363149
+[ISB] useful prefetch at cl=172363150
+[ISB] useful prefetch at cl=172363152
+[ISB] useful prefetch at cl=172363153
+[ISB] useful prefetch at cl=172363155
+[ISB] useful prefetch at cl=172363156
+[ISB] useful prefetch at cl=172363158
+[ISB] useful prefetch at cl=172363159
+[ISB] useful prefetch at cl=172363161
+[ISB] dbg ops=2400000 useful=796 new_streams=320 conf_inc=393344 conf_dec=2918 ps_hit=4520461 ps_miss=2137182 sp_hit=1895304 sp_miss=2082170 pf_attempts=1895303 ok=1895303 rej=0
+[ISB] useful prefetch at cl=100808826
+Heartbeat CPU 0 instructions: 230000043 cycles: 217965549 heartbeat IPC: 0.8815 cumulative IPC: 0.8825 (Simulation time: 00 hr 30 min 54 sec)
+[ISB] useful prefetch at cl=144061697
+[ISB] useful prefetch at cl=144061698
+[ISB] useful prefetch at cl=144061700
+[ISB] useful prefetch at cl=144061701
+[ISB] useful prefetch at cl=144061703
+[ISB] useful prefetch at cl=144061704
+[ISB] useful prefetch at cl=144061706
+[ISB] useful prefetch at cl=144061707
+[ISB] useful prefetch at cl=144061709
+[ISB] useful prefetch at cl=144061710
+[ISB] useful prefetch at cl=144061712
+[ISB] useful prefetch at cl=144061713
+[ISB] useful prefetch at cl=144061715
+[ISB] useful prefetch at cl=144061716
+[ISB] useful prefetch at cl=144061718
+[ISB] useful prefetch at cl=144061719
+Heartbeat CPU 0 instructions: 240000044 cycles: 229326050 heartbeat IPC: 0.8802 cumulative IPC: 0.8824 (Simulation time: 00 hr 32 min 26 sec)
+[ISB] useful prefetch at cl=62694689
+[ISB] useful prefetch at cl=62694690
+[ISB] useful prefetch at cl=228438130
+[ISB] useful prefetch at cl=228438131
+[ISB] useful prefetch at cl=228438133
+[ISB] useful prefetch at cl=228438134
+[ISB] useful prefetch at cl=228438136
+[ISB] useful prefetch at cl=228438137
+[ISB] useful prefetch at cl=228438139
+[ISB] useful prefetch at cl=228438140
+[ISB] useful prefetch at cl=228438142
+[ISB] useful prefetch at cl=228438143
+[ISB] useful prefetch at cl=36571201
+[ISB] useful prefetch at cl=36571202
+[ISB] useful prefetch at cl=36571204
+[ISB] useful prefetch at cl=36571205
+[ISB] useful prefetch at cl=36571207
+[ISB] useful prefetch at cl=36571208
+[ISB] useful prefetch at cl=36571210
+[ISB] useful prefetch at cl=36571211
+[ISB] useful prefetch at cl=36571213
+[ISB] useful prefetch at cl=36571214
+[ISB] useful prefetch at cl=36571216
+[ISB] useful prefetch at cl=36571217
+[ISB] useful prefetch at cl=36571219
+[ISB] useful prefetch at cl=36571220
+[ISB] useful prefetch at cl=36571222
+[ISB] useful prefetch at cl=36571223
+[ISB] useful prefetch at cl=36571225
+[ISB] useful prefetch at cl=36571226
+[ISB] useful prefetch at cl=36571228
+[ISB] useful prefetch at cl=36571229
+[ISB] useful prefetch at cl=36571231
+[ISB] useful prefetch at cl=36571232
+[ISB] useful prefetch at cl=36571234
+[ISB] useful prefetch at cl=36571235
+[ISB] useful prefetch at cl=36571237
+[ISB] useful prefetch at cl=36571238
+[ISB] useful prefetch at cl=36571240
+[ISB] useful prefetch at cl=36571241
+[ISB] useful prefetch at cl=36571243
+[ISB] useful prefetch at cl=36571244
+[ISB] useful prefetch at cl=36571246
+[ISB] useful prefetch at cl=36571247
+[ISB] useful prefetch at cl=36571249
+[ISB] useful prefetch at cl=36571250
+[ISB] useful prefetch at cl=36571252
+[ISB] useful prefetch at cl=36571253
+[ISB] useful prefetch at cl=36571255
+[ISB] useful prefetch at cl=36571256
+[ISB] useful prefetch at cl=36571258
+[ISB] useful prefetch at cl=36571259
+[ISB] useful prefetch at cl=36571261
+[ISB] useful prefetch at cl=36571262
+[ISB] dbg ops=2600000 useful=867 new_streams=320 conf_inc=425892 conf_dec=3120 ps_hit=4901363 ps_miss=2317909 sp_hit=2030335 sp_miss=2282139 pf_attempts=2030334 ok=2030334 rej=0
+Simulation finished CPU 0 instructions: 200000002 cycles: 226679970 cumulative IPC: 0.8823 (Simulation time: 00 hr 33 min 57 sec)
+Simulation complete CPU 0 instructions: 200000002 cycles: 226679970 cumulative IPC: 0.8823 (Simulation time: 00 hr 33 min 57 sec)
+
+ChampSim completed all CPUs
+
+=== Simulation ===
+CPU 0 runs ../../ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/traces/cpu2017/603.bwaves_s-2931B.champsimtrace.xz
+
+Region of Interest Statistics
+
+CPU 0 cumulative IPC: 0.8823 instructions: 200000002 cycles: 226679970
+CPU 0 Branch Prediction Accuracy: 80.62% MPKI: 1.636 Average ROB Occupancy at Mispredict: 300.2
+Branch type MPKI
+BRANCH_DIRECT_JUMP: 0
+BRANCH_INDIRECT: 0
+BRANCH_CONDITIONAL: 1.636
+BRANCH_DIRECT_CALL: 0
+BRANCH_INDIRECT_CALL: 0
+BRANCH_RETURN: 0
+
+cpu0->cpu0_STLB TOTAL        ACCESS:     343325 HIT:     300721 MISS:      42604 MSHR_MERGE:          0
+cpu0->cpu0_STLB LOAD         ACCESS:     343325 HIT:     300721 MISS:      42604 MSHR_MERGE:          0
+cpu0->cpu0_STLB RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_STLB PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_STLB WRITE        ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_STLB TRANSLATION  ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_STLB PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_STLB AVERAGE MISS LATENCY: 692.6 cycles
+cpu0->cpu0_L2C TOTAL        ACCESS:    6201093 HIT:    3189749 MISS:    3011344 MSHR_MERGE:       2499
+cpu0->cpu0_L2C LOAD         ACCESS:    2076181 HIT:     332924 MISS:    1743257 MSHR_MERGE:          0
+cpu0->cpu0_L2C RFO          ACCESS:    1259172 HIT:      68402 MISS:    1190770 MSHR_MERGE:          0
+cpu0->cpu0_L2C PREFETCH     ACCESS:    1506174 HIT:    1478036 MISS:      28138 MSHR_MERGE:       2499
+cpu0->cpu0_L2C WRITE        ACCESS:    1274540 HIT:    1274483 MISS:         57 MSHR_MERGE:          0
+cpu0->cpu0_L2C TRANSLATION  ACCESS:      85026 HIT:      35904 MISS:      49122 MSHR_MERGE:          0
+cpu0->cpu0_L2C PREFETCH REQUESTED:    1506174 ISSUED:    1506174 USEFUL:        855 USELESS:      24784
+cpu0->cpu0_L2C AVERAGE MISS LATENCY: 225.2 cycles
+cpu0->cpu0_L1I TOTAL        ACCESS:   22665938 HIT:   22665938 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I LOAD         ACCESS:   22665938 HIT:   22665938 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I WRITE        ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I TRANSLATION  ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_L1I AVERAGE MISS LATENCY: - cycles
+cpu0->cpu0_L1D TOTAL        ACCESS:   66144419 HIT:   59631421 MISS:    6512998 MSHR_MERGE:    3091503
+cpu0->cpu0_L1D LOAD         ACCESS:   29477381 HIT:   27382265 MISS:    2095116 MSHR_MERGE:      18927
+cpu0->cpu0_L1D RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1D PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1D WRITE        ACCESS:   36581730 HIT:   32248882 MISS:    4332848 MSHR_MERGE:    3072568
+cpu0->cpu0_L1D TRANSLATION  ACCESS:      85308 HIT:        274 MISS:      85034 MSHR_MERGE:          8
+cpu0->cpu0_L1D PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_L1D AVERAGE MISS LATENCY: 205.3 cycles
+cpu0->cpu0_ITLB TOTAL        ACCESS:   18113638 HIT:   18113638 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB LOAD         ACCESS:   18113638 HIT:   18113638 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB WRITE        ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB TRANSLATION  ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_ITLB AVERAGE MISS LATENCY: - cycles
+cpu0->cpu0_DTLB TOTAL        ACCESS:   60602078 HIT:   60217044 MISS:     385034 MSHR_MERGE:      41709
+cpu0->cpu0_DTLB LOAD         ACCESS:   60602078 HIT:   60217044 MISS:     385034 MSHR_MERGE:      41709
+cpu0->cpu0_DTLB RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_DTLB PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_DTLB WRITE        ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_DTLB TRANSLATION  ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_DTLB PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_DTLB AVERAGE MISS LATENCY: 91.08 cycles
+cpu0->LLC TOTAL        ACCESS:    4199522 HIT:    1401483 MISS:    2798039 MSHR_MERGE:          0
+cpu0->LLC LOAD         ACCESS:    1743257 HIT:     207938 MISS:    1535319 MSHR_MERGE:          0
+cpu0->LLC RFO          ACCESS:    1190770 HIT:          0 MISS:    1190770 MSHR_MERGE:          0
+cpu0->LLC PREFETCH     ACCESS:      25639 HIT:       2871 MISS:      22768 MSHR_MERGE:          0
+cpu0->LLC WRITE        ACCESS:    1190734 HIT:    1190672 MISS:         62 MSHR_MERGE:          0
+cpu0->LLC TRANSLATION  ACCESS:      49122 HIT:          2 MISS:      49120 MSHR_MERGE:          0
+cpu0->LLC PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->LLC AVERAGE MISS LATENCY: 225 cycles
+
+DRAM Statistics
+
+Channel 0 RQ ROW_BUFFER_HIT:        133
+  ROW_BUFFER_MISS:    2797844
+  AVG DBUS CONGESTED CYCLE: 11.1
+Channel 0 WQ ROW_BUFFER_HIT:     410525
+  ROW_BUFFER_MISS:     780214
+  FULL:          0
+Channel 0 REFRESHES ISSUED:      18890
+[{"name":"Simulation","roi":{"DRAM":[{"AVG DBUS CONGESTED CYCLE":11.096812245764639,"REFRESHES ISSUED":18890,"RQ ROW_BUFFER_HIT":133,"RQ ROW_BUFFER_MISS":2797844,"WQ ROW_BUFFER_HIT":410525,"WQ ROW_BUFFER_MISS":780214}],"LLC":{"LOAD":{"hit":[207938],"miss":[1535319],"mshr_merge":[0]},"PREFETCH":{"hit":[2871],"miss":[22768],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[1190770],"mshr_merge":[0]},"TRANSLATION":{"hit":[2],"miss":[49120],"mshr_merge":[0]},"WRITE":{"hit":[1190672],"miss":[62],"mshr_merge":[0]},"miss latency":224.9558028747463,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cores":[{"Avg ROB occupancy at mispredict":300.16690867849314,"cycles":226679970,"instructions":200000002,"mispredict":{"BRANCH_CONDITIONAL":327119,"BRANCH_DIRECT_CALL":0,"BRANCH_DIRECT_JUMP":0,"BRANCH_INDIRECT":0,"BRANCH_INDIRECT_CALL":0,"BRANCH_RETURN":0}}],"cpu0_DTLB":{"LOAD":{"hit":[60217044],"miss":[385034],"mshr_merge":[41709]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":91.0785756935848,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_ITLB":{"LOAD":{"hit":[18113638],"miss":[0],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":null,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L1D":{"LOAD":{"hit":[27382265],"miss":[2095116],"mshr_merge":[18927]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[274],"miss":[85034],"mshr_merge":[8]},"WRITE":{"hit":[32248882],"miss":[4332848],"mshr_merge":[3072568]},"miss latency":205.30182566392762,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L1I":{"LOAD":{"hit":[22665938],"miss":[0],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":null,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L2C":{"LOAD":{"hit":[332924],"miss":[1743257],"mshr_merge":[0]},"PREFETCH":{"hit":[1478036],"miss":[28138],"mshr_merge":[2499]},"RFO":{"hit":[68402],"miss":[1190770],"mshr_merge":[0]},"TRANSLATION":{"hit":[35904],"miss":[49122],"mshr_merge":[0]},"WRITE":{"hit":[1274483],"miss":[57],"mshr_merge":[0]},"miss latency":225.21762023809285,"prefetch issued":1506174,"prefetch requested":1506174,"useful prefetch":855,"useless prefetch":24784},"cpu0_STLB":{"LOAD":{"hit":[300721],"miss":[42604],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":692.5614026851939,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0}},"sim":{"DRAM":[{"AVG DBUS CONGESTED CYCLE":11.096812245764639,"REFRESHES ISSUED":18890,"RQ ROW_BUFFER_HIT":133,"RQ ROW_BUFFER_MISS":2797844,"WQ ROW_BUFFER_HIT":410525,"WQ ROW_BUFFER_MISS":780214}],"LLC":{"LOAD":{"hit":[207938],"miss":[1535319],"mshr_merge":[0]},"PREFETCH":{"hit":[2871],"miss":[22768],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[1190770],"mshr_merge":[0]},"TRANSLATION":{"hit":[2],"miss":[49120],"mshr_merge":[0]},"WRITE":{"hit":[1190672],"miss":[62],"mshr_merge":[0]},"miss latency":224.9558028747463,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cores":[{"Avg ROB occupancy at mispredict":300.16690867849314,"cycles":226679970,"instructions":200000002,"mispredict":{"BRANCH_CONDITIONAL":327119,"BRANCH_DIRECT_CALL":0,"BRANCH_DIRECT_JUMP":0,"BRANCH_INDIRECT":0,"BRANCH_INDIRECT_CALL":0,"BRANCH_RETURN":0}}],"cpu0_DTLB":{"LOAD":{"hit":[60217044],"miss":[385034],"mshr_merge":[41709]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":91.0785756935848,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_ITLB":{"LOAD":{"hit":[18113638],"miss":[0],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":null,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L1D":{"LOAD":{"hit":[27382265],"miss":[2095116],"mshr_merge":[18927]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[274],"miss":[85034],"mshr_merge":[8]},"WRITE":{"hit":[32248882],"miss":[4332848],"mshr_merge":[3072568]},"miss latency":205.30182566392762,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L1I":{"LOAD":{"hit":[22665938],"miss":[0],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":null,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L2C":{"LOAD":{"hit":[332924],"miss":[1743257],"mshr_merge":[0]},"PREFETCH":{"hit":[1478036],"miss":[28138],"mshr_merge":[2499]},"RFO":{"hit":[68402],"miss":[1190770],"mshr_merge":[0]},"TRANSLATION":{"hit":[35904],"miss":[49122],"mshr_merge":[0]},"WRITE":{"hit":[1274483],"miss":[57],"mshr_merge":[0]},"miss latency":225.21762023809285,"prefetch issued":1506174,"prefetch requested":1506174,"useful prefetch":855,"useless prefetch":24784},"cpu0_STLB":{"LOAD":{"hit":[300721],"miss":[42604],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":692.5614026851939,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0}},"traces":["../../ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/traces/cpu2017/603.bwaves_s-2931B.champsimtrace.xz"]}]

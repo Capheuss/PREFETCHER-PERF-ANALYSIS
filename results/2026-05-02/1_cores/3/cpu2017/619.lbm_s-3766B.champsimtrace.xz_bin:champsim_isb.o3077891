@@ -1,0 +1,135 @@
+[VMEM] WARNING: physical memory size is smaller than virtual memory size.
+WARNING: option --warmup_instructions is deprecated. Use --warmup-instructions instead.
+WARNING: option --simulation_instructions is deprecated. Use --simulation-instructions instead.
+
+*** ChampSim Multicore Out-of-Order Simulator ***
+Warmup Instructions: 50000000
+Simulation Instructions: 200000000
+Number of CPUs: 1
+Page size: 4096
+
+Off-chip DRAM Size: 16 GiB Channels: 1 Width: 64-bit Data Rate: 3205 MT/s
+Heartbeat CPU 0 instructions: 10000000 cycles: 2780213 heartbeat IPC: 3.597 cumulative IPC: 3.597 (Simulation time: 00 hr 00 min 37 sec)
+Heartbeat CPU 0 instructions: 20000001 cycles: 5573411 heartbeat IPC: 3.58 cumulative IPC: 3.588 (Simulation time: 00 hr 01 min 15 sec)
+Heartbeat CPU 0 instructions: 30000003 cycles: 8351075 heartbeat IPC: 3.6 cumulative IPC: 3.592 (Simulation time: 00 hr 01 min 52 sec)
+[ISB] dbg ops=200000 useful=0 new_streams=1334 conf_inc=0 conf_dec=0 ps_hit=398526 ps_miss=201334 sp_hit=89993 sp_miss=309867 pf_attempts=89993 ok=89878 rej=113
+Heartbeat CPU 0 instructions: 40000004 cycles: 11140187 heartbeat IPC: 3.585 cumulative IPC: 3.591 (Simulation time: 00 hr 02 min 29 sec)
+Warmup finished CPU 0 instructions: 50000000 cycles: 13929208 cumulative IPC: 3.59 (Simulation time: 00 hr 03 min 06 sec)
+Warmup complete CPU 0 instructions: 50000000 cycles: 13929208 cumulative IPC: 3.59 (Simulation time: 00 hr 03 min 06 sec)
+Heartbeat CPU 0 instructions: 50000005 cycles: 13929209 heartbeat IPC: 3.585 cumulative IPC: 5 (Simulation time: 00 hr 03 min 06 sec)
+Heartbeat CPU 0 instructions: 60000005 cycles: 26621896 heartbeat IPC: 0.7879 cumulative IPC: 0.7879 (Simulation time: 00 hr 05 min 06 sec)
+Heartbeat CPU 0 instructions: 70000007 cycles: 39460779 heartbeat IPC: 0.7789 cumulative IPC: 0.7833 (Simulation time: 00 hr 07 min 07 sec)
+[ISB] dbg ops=400000 useful=0 new_streams=2775 conf_inc=0 conf_dec=0 ps_hit=797063 ps_miss=402775 sp_hit=117623 sp_miss=682215 pf_attempts=117623 ok=117426 rej=197
+Heartbeat CPU 0 instructions: 80000009 cycles: 52145218 heartbeat IPC: 0.7884 cumulative IPC: 0.785 (Simulation time: 00 hr 09 min 07 sec)
+Heartbeat CPU 0 instructions: 90000010 cycles: 64967851 heartbeat IPC: 0.7799 cumulative IPC: 0.7837 (Simulation time: 00 hr 11 min 08 sec)
+Heartbeat CPU 0 instructions: 100000012 cycles: 77631422 heartbeat IPC: 0.7897 cumulative IPC: 0.7849 (Simulation time: 00 hr 13 min 07 sec)
+Heartbeat CPU 0 instructions: 110000012 cycles: 90875687 heartbeat IPC: 0.755 cumulative IPC: 0.7798 (Simulation time: 00 hr 15 min 12 sec)
+[ISB] dbg ops=600000 useful=0 new_streams=4064 conf_inc=0 conf_dec=0 ps_hit=1195752 ps_miss=604064 sp_hit=131557 sp_miss=1068259 pf_attempts=131557 ok=131360 rej=197
+Heartbeat CPU 0 instructions: 120000013 cycles: 104378612 heartbeat IPC: 0.7406 cumulative IPC: 0.7739 (Simulation time: 00 hr 17 min 20 sec)
+Heartbeat CPU 0 instructions: 130000014 cycles: 119758950 heartbeat IPC: 0.6502 cumulative IPC: 0.7559 (Simulation time: 00 hr 19 min 45 sec)
+[ISB] dbg ops=800000 useful=0 new_streams=4402 conf_inc=0 conf_dec=0 ps_hit=1595384 ps_miss=804400 sp_hit=167264 sp_miss=1432522 pf_attempts=167264 ok=167067 rej=197
+Heartbeat CPU 0 instructions: 140000016 cycles: 136420927 heartbeat IPC: 0.6002 cumulative IPC: 0.7347 (Simulation time: 00 hr 22 min 23 sec)
+Heartbeat CPU 0 instructions: 150000020 cycles: 155045850 heartbeat IPC: 0.5369 cumulative IPC: 0.7086 (Simulation time: 00 hr 25 min 20 sec)
+[ISB] dbg ops=1000000 useful=0 new_streams=5107 conf_inc=0 conf_dec=0 ps_hit=1994635 ps_miss=1005096 sp_hit=241123 sp_miss=1758619 pf_attempts=241123 ok=240926 rej=197
+Heartbeat CPU 0 instructions: 160000023 cycles: 177171679 heartbeat IPC: 0.452 cumulative IPC: 0.6738 (Simulation time: 00 hr 28 min 52 sec)
+Heartbeat CPU 0 instructions: 170000024 cycles: 203250786 heartbeat IPC: 0.3834 cumulative IPC: 0.6338 (Simulation time: 00 hr 33 min 04 sec)
+[ISB] dbg ops=1200000 useful=0 new_streams=6912 conf_inc=0 conf_dec=0 ps_hit=2392786 ps_miss=1206897 sp_hit=285857 sp_miss=2113841 pf_attempts=285857 ok=285660 rej=197
+Heartbeat CPU 0 instructions: 180000027 cycles: 231203211 heartbeat IPC: 0.3578 cumulative IPC: 0.5983 (Simulation time: 00 hr 37 min 35 sec)
+[ISB] dbg ops=1400000 useful=0 new_streams=9135 conf_inc=0 conf_dec=0 ps_hit=2790331 ps_miss=1409072 sp_hit=345706 sp_miss=2453760 pf_attempts=345706 ok=345509 rej=197
+Heartbeat CPU 0 instructions: 190000028 cycles: 260329969 heartbeat IPC: 0.3433 cumulative IPC: 0.5682 (Simulation time: 00 hr 42 min 19 sec)
+[ISB] dbg ops=1600000 useful=0 new_streams=11014 conf_inc=0 conf_dec=0 ps_hit=3188246 ps_miss=1610908 sp_hit=402351 sp_miss=2796909 pf_attempts=402351 ok=402154 rej=197
+Heartbeat CPU 0 instructions: 200000030 cycles: 287380711 heartbeat IPC: 0.3697 cumulative IPC: 0.5485 (Simulation time: 00 hr 46 min 42 sec)
+Heartbeat CPU 0 instructions: 210000033 cycles: 312885430 heartbeat IPC: 0.3921 cumulative IPC: 0.5352 (Simulation time: 00 hr 50 min 50 sec)
+[ISB] dbg ops=1800000 useful=0 new_streams=12518 conf_inc=0 conf_dec=0 ps_hit=3586662 ps_miss=1812403 sp_hit=452772 sp_miss=3146408 pf_attempts=452772 ok=452575 rej=197
+Heartbeat CPU 0 instructions: 220000033 cycles: 336463369 heartbeat IPC: 0.4241 cumulative IPC: 0.5271 (Simulation time: 00 hr 54 min 38 sec)
+Heartbeat CPU 0 instructions: 230000036 cycles: 359733046 heartbeat IPC: 0.4297 cumulative IPC: 0.5205 (Simulation time: 00 hr 58 min 24 sec)
+[ISB] dbg ops=2000000 useful=0 new_streams=13836 conf_inc=0 conf_dec=0 ps_hit=3985322 ps_miss=2013720 sp_hit=513829 sp_miss=3485329 pf_attempts=513829 ok=513632 rej=197
+Heartbeat CPU 0 instructions: 240000038 cycles: 382021353 heartbeat IPC: 0.4487 cumulative IPC: 0.5162 (Simulation time: 01 hr 02 min 00 sec)
+[ISB] dbg ops=2200000 useful=0 new_streams=15051 conf_inc=0 conf_dec=0 ps_hit=4384083 ps_miss=2214934 sp_hit=568641 sp_miss=3830493 pf_attempts=568641 ok=568444 rej=197
+Simulation finished CPU 0 instructions: 200000002 cycles: 390468992 cumulative IPC: 0.5122 (Simulation time: 01 hr 05 min 37 sec)
+Simulation complete CPU 0 instructions: 200000002 cycles: 390468992 cumulative IPC: 0.5122 (Simulation time: 01 hr 05 min 37 sec)
+
+ChampSim completed all CPUs
+
+=== Simulation ===
+CPU 0 runs ../../ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/traces/cpu2017/619.lbm_s-3766B.champsimtrace.xz
+
+Region of Interest Statistics
+
+CPU 0 cumulative IPC: 0.5122 instructions: 200000002 cycles: 390468992
+CPU 0 Branch Prediction Accuracy: 95.95% MPKI: 0.6323 Average ROB Occupancy at Mispredict: 215.6
+Branch type MPKI
+BRANCH_DIRECT_JUMP: 0
+BRANCH_INDIRECT: 0
+BRANCH_CONDITIONAL: 0.6323
+BRANCH_DIRECT_CALL: 0
+BRANCH_INDIRECT_CALL: 0
+BRANCH_RETURN: 0
+
+cpu0->cpu0_STLB TOTAL        ACCESS:     225712 HIT:     103242 MISS:     122470 MSHR_MERGE:          0
+cpu0->cpu0_STLB LOAD         ACCESS:     225712 HIT:     103242 MISS:     122470 MSHR_MERGE:          0
+cpu0->cpu0_STLB RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_STLB PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_STLB WRITE        ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_STLB TRANSLATION  ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_STLB PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_STLB AVERAGE MISS LATENCY: 881.9 cycles
+cpu0->cpu0_L2C TOTAL        ACCESS:   24691830 HIT:   16490943 MISS:    8200887 MSHR_MERGE:      22988
+cpu0->cpu0_L2C LOAD         ACCESS:    1959251 HIT:        117 MISS:    1959134 MSHR_MERGE:          0
+cpu0->cpu0_L2C RFO          ACCESS:   11064808 HIT:    4992271 MISS:    6072537 MSHR_MERGE:          0
+cpu0->cpu0_L2C PREFETCH     ACCESS:     464753 HIT:     433432 MISS:      31321 MSHR_MERGE:      22988
+cpu0->cpu0_L2C WRITE        ACCESS:   11065123 HIT:   11065123 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L2C TRANSLATION  ACCESS:     137895 HIT:          0 MISS:     137895 MSHR_MERGE:          0
+cpu0->cpu0_L2C PREFETCH REQUESTED:     464753 ISSUED:     464753 USEFUL:          0 USELESS:       8332
+cpu0->cpu0_L2C AVERAGE MISS LATENCY: 468.6 cycles
+cpu0->cpu0_L1I TOTAL        ACCESS:   32069607 HIT:   32069607 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I LOAD         ACCESS:   32069607 HIT:   32069607 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I WRITE        ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I TRANSLATION  ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_L1I AVERAGE MISS LATENCY: - cycles
+cpu0->cpu0_L1D TOTAL        ACCESS:   46960996 HIT:   30658632 MISS:   16302364 MSHR_MERGE:    3140086
+cpu0->cpu0_L1D LOAD         ACCESS:   12294583 HIT:    7670641 MISS:    4623942 MSHR_MERGE:    2664691
+cpu0->cpu0_L1D RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1D PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1D WRITE        ACCESS:   34421352 HIT:   22880825 MISS:   11540527 MSHR_MERGE:     475395
+cpu0->cpu0_L1D TRANSLATION  ACCESS:     245061 HIT:     107166 MISS:     137895 MSHR_MERGE:          0
+cpu0->cpu0_L1D PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_L1D AVERAGE MISS LATENCY: 300.3 cycles
+cpu0->cpu0_ITLB TOTAL        ACCESS:   23888264 HIT:   23888264 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB LOAD         ACCESS:   23888264 HIT:   23888264 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB WRITE        ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB TRANSLATION  ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_ITLB AVERAGE MISS LATENCY: - cycles
+cpu0->cpu0_DTLB TOTAL        ACCESS:   43844828 HIT:   43213717 MISS:     631111 MSHR_MERGE:     405399
+cpu0->cpu0_DTLB LOAD         ACCESS:   43844828 HIT:   43213717 MISS:     631111 MSHR_MERGE:     405399
+cpu0->cpu0_DTLB RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_DTLB PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_DTLB WRITE        ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_DTLB TRANSLATION  ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_DTLB PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_DTLB AVERAGE MISS LATENCY: 484 cycles
+cpu0->LLC TOTAL        ACCESS:   14249938 HIT:    6270210 MISS:    7979728 MSHR_MERGE:          0
+cpu0->LLC LOAD         ACCESS:    1959134 HIT:         87 MISS:    1959047 MSHR_MERGE:          0
+cpu0->LLC RFO          ACCESS:    6072533 HIT:     195801 MISS:    5876732 MSHR_MERGE:          0
+cpu0->LLC PREFETCH     ACCESS:       8333 HIT:       2285 MISS:       6048 MSHR_MERGE:          0
+cpu0->LLC WRITE        ACCESS:    6072043 HIT:    6072037 MISS:          6 MSHR_MERGE:          0
+cpu0->LLC TRANSLATION  ACCESS:     137895 HIT:          0 MISS:     137895 MSHR_MERGE:          0
+cpu0->LLC PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->LLC AVERAGE MISS LATENCY: 463.6 cycles
+
+DRAM Statistics
+
+Channel 0 RQ ROW_BUFFER_HIT:     380651
+  ROW_BUFFER_MISS:    7599071
+  AVG DBUS CONGESTED CYCLE: 7.073
+Channel 0 WQ ROW_BUFFER_HIT:     965979
+  ROW_BUFFER_MISS:    4910867
+  FULL:          0
+Channel 0 REFRESHES ISSUED:      32539
+[{"name":"Simulation","roi":{"DRAM":[{"AVG DBUS CONGESTED CYCLE":7.073337672610078,"REFRESHES ISSUED":32539,"RQ ROW_BUFFER_HIT":380651,"RQ ROW_BUFFER_MISS":7599071,"WQ ROW_BUFFER_HIT":965979,"WQ ROW_BUFFER_MISS":4910867}],"LLC":{"LOAD":{"hit":[87],"miss":[1959047],"mshr_merge":[0]},"PREFETCH":{"hit":[2285],"miss":[6048],"mshr_merge":[0]},"RFO":{"hit":[195801],"miss":[5876732],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[137895],"mshr_merge":[0]},"WRITE":{"hit":[6072037],"miss":[6],"mshr_merge":[0]},"miss latency":463.6341847177213,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cores":[{"Avg ROB occupancy at mispredict":215.58166032782736,"cycles":390468992,"instructions":200000002,"mispredict":{"BRANCH_CONDITIONAL":126469,"BRANCH_DIRECT_CALL":0,"BRANCH_DIRECT_JUMP":0,"BRANCH_INDIRECT":0,"BRANCH_INDIRECT_CALL":0,"BRANCH_RETURN":0}}],"cpu0_DTLB":{"LOAD":{"hit":[43213717],"miss":[631111],"mshr_merge":[405399]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":484.0372063762106,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_ITLB":{"LOAD":{"hit":[23888264],"miss":[0],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":null,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L1D":{"LOAD":{"hit":[7670641],"miss":[4623942],"mshr_merge":[2664691]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[107166],"miss":[137895],"mshr_merge":[0]},"WRITE":{"hit":[22880825],"miss":[11540527],"mshr_merge":[475395]},"miss latency":300.3426524691178,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L1I":{"LOAD":{"hit":[32069607],"miss":[0],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":null,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L2C":{"LOAD":{"hit":[117],"miss":[1959134],"mshr_merge":[0]},"PREFETCH":{"hit":[433432],"miss":[31321],"mshr_merge":[22988]},"RFO":{"hit":[4992271],"miss":[6072537],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[137895],"mshr_merge":[0]},"WRITE":{"hit":[11065123],"miss":[0],"mshr_merge":[0]},"miss latency":468.6012592593681,"prefetch issued":464753,"prefetch requested":464753,"useful prefetch":0,"useless prefetch":8332},"cpu0_STLB":{"LOAD":{"hit":[103242],"miss":[122470],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":881.8531990985695,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0}},"sim":{"DRAM":[{"AVG DBUS CONGESTED CYCLE":7.073337672610078,"REFRESHES ISSUED":32539,"RQ ROW_BUFFER_HIT":380651,"RQ ROW_BUFFER_MISS":7599071,"WQ ROW_BUFFER_HIT":965979,"WQ ROW_BUFFER_MISS":4910867}],"LLC":{"LOAD":{"hit":[87],"miss":[1959047],"mshr_merge":[0]},"PREFETCH":{"hit":[2285],"miss":[6048],"mshr_merge":[0]},"RFO":{"hit":[195801],"miss":[5876732],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[137895],"mshr_merge":[0]},"WRITE":{"hit":[6072037],"miss":[6],"mshr_merge":[0]},"miss latency":463.6341847177213,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cores":[{"Avg ROB occupancy at mispredict":215.58166032782736,"cycles":390468992,"instructions":200000002,"mispredict":{"BRANCH_CONDITIONAL":126469,"BRANCH_DIRECT_CALL":0,"BRANCH_DIRECT_JUMP":0,"BRANCH_INDIRECT":0,"BRANCH_INDIRECT_CALL":0,"BRANCH_RETURN":0}}],"cpu0_DTLB":{"LOAD":{"hit":[43213717],"miss":[631111],"mshr_merge":[405399]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":484.0372063762106,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_ITLB":{"LOAD":{"hit":[23888264],"miss":[0],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":null,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L1D":{"LOAD":{"hit":[7670641],"miss":[4623942],"mshr_merge":[2664691]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[107166],"miss":[137895],"mshr_merge":[0]},"WRITE":{"hit":[22880825],"miss":[11540527],"mshr_merge":[475395]},"miss latency":300.3426524691178,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L1I":{"LOAD":{"hit":[32069607],"miss":[0],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":null,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L2C":{"LOAD":{"hit":[117],"miss":[1959134],"mshr_merge":[0]},"PREFETCH":{"hit":[433432],"miss":[31321],"mshr_merge":[22988]},"RFO":{"hit":[4992271],"miss":[6072537],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[137895],"mshr_merge":[0]},"WRITE":{"hit":[11065123],"miss":[0],"mshr_merge":[0]},"miss latency":468.6012592593681,"prefetch issued":464753,"prefetch requested":464753,"useful prefetch":0,"useless prefetch":8332},"cpu0_STLB":{"LOAD":{"hit":[103242],"miss":[122470],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":881.8531990985695,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0}},"traces":["../../ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/traces/cpu2017/619.lbm_s-3766B.champsimtrace.xz"]}]

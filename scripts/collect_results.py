@@ -283,7 +283,7 @@ def parse_champsim_output(filepath: Path, caches: list) -> dict:
 # ---------------------------------------------------------------------------
 
 RESULT_FILE_RE = re.compile(
-    r"^(?P<trace>.+?)_bin[:\-](?P<prefetcher>champsim_\w+?)(?:\.o\d+)?$"
+    r"^(?P<trace>.+?)(?:_bin[:\-]|_(?=champsim_))(?P<prefetcher>champsim_\w+?)(?:\.o\d+)?$"
 )
 
 # Matches the numeric slice identifier in a trace stem.
@@ -307,7 +307,8 @@ def parse_result_filename(name: str):
     m = RESULT_FILE_RE.match(name)
     if not m:
         return None
-    return m.group("trace"), m.group("prefetcher")
+    trace = m.group("trace").replace(".champsimtrace.xz", "").replace(".champsimtrace", "")
+    return trace, m.group("prefetcher")
 
 
 def trace_num_and_suffix(trace_stem: str):

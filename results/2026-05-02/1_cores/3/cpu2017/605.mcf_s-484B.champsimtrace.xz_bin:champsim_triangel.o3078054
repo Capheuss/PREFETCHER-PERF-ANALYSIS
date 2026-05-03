@@ -1,0 +1,643 @@
+[VMEM] WARNING: physical memory size is smaller than virtual memory size.
+WARNING: option --warmup_instructions is deprecated. Use --warmup-instructions instead.
+WARNING: option --simulation_instructions is deprecated. Use --simulation-instructions instead.
+
+*** ChampSim Multicore Out-of-Order Simulator ***
+Warmup Instructions: 50000000
+Simulation Instructions: 200000000
+Number of CPUs: 1
+Page size: 4096
+
+[Triangel] initialized
+Off-chip DRAM Size: 16 GiB Channels: 1 Width: 64-bit Data Rate: 3205 MT/s
+[Triangel] prefetch_line cl=116322235
+[Triangel] prefetch_line cl=116322236
+[Triangel] prefetch_line cl=167398089
+[Triangel] prefetch_line cl=167398090
+[Triangel] prefetch_line cl=137167826
+[Triangel] prefetch_line cl=137167824
+[Triangel] prefetch_line cl=191197630
+[Triangel] prefetch_line cl=250923494
+[Triangel] prefetch_line cl=136072487
+[Triangel] prefetch_line cl=145280535
+[Triangel] prefetch_line cl=136072478
+[Triangel] prefetch_line cl=89482795
+[Triangel] prefetch_line cl=89482796
+[Triangel] prefetch_line cl=157098130
+[Triangel] prefetch_line cl=157098131
+[Triangel] prefetch_line cl=119098553
+[Triangel] prefetch_line cl=63178133
+[Triangel] prefetch_line cl=63178134
+[Triangel] prefetch_line cl=183459212
+[Triangel] prefetch_line cl=95078868
+[Triangel] prefetch_line cl=47864518
+[Triangel] prefetch_line cl=31547367
+[Triangel] prefetch_line cl=51214493
+[Triangel] prefetch_line cl=51214494
+[Triangel] prefetch_line cl=95078867
+[Triangel] prefetch_line cl=165935549
+[Triangel] prefetch_line cl=165935550
+[Triangel] prefetch_line cl=31547345
+[Triangel] prefetch_line cl=260070834
+[Triangel] prefetch_line cl=235845394
+[Triangel] prefetch_line cl=260070830
+[Triangel] prefetch_line cl=117523195
+[Triangel] prefetch_line cl=117523196
+[Triangel] prefetch_line cl=117523194
+[Triangel] prefetch_line cl=197931085
+[Triangel] prefetch_line cl=197931086
+[Triangel] prefetch_line cl=197931084
+[Triangel] prefetch_line cl=234303216
+[Triangel] prefetch_line cl=131453817
+[Triangel] prefetch_line cl=131453818
+[Triangel] prefetch_line cl=125887690
+[Triangel] prefetch_line cl=47864532
+[Triangel] prefetch_line cl=222405473
+[Triangel] prefetch_line cl=222405474
+[Triangel] prefetch_line cl=139159438
+[Triangel] prefetch_line cl=139159471
+[Triangel] prefetch_line cl=147027913
+[Triangel] prefetch_line cl=147027910
+[Triangel] prefetch_line cl=95820162
+[Triangel] prefetch_line cl=8671153
+[Triangel] prefetch_line cl=87716210
+[Triangel] prefetch_line cl=119328692
+[Triangel] prefetch_line cl=119328693
+[Triangel] prefetch_line cl=41320540
+[Triangel] prefetch_line cl=3100739
+[Triangel] prefetch_line cl=147680510
+[Triangel] prefetch_line cl=211772592
+[Triangel] prefetch_line cl=228555668
+[Triangel] prefetch_line cl=220107969
+[Triangel] prefetch_line cl=220107970
+[Triangel] prefetch_line cl=14776539
+[Triangel] prefetch_line cl=14776540
+[Triangel] prefetch_line cl=143852303
+[Triangel] prefetch_line cl=143852304
+[Triangel] prefetch_line cl=220107978
+[Triangel] prefetch_line cl=220107976
+[Triangel] prefetch_line cl=14776555
+[Triangel] prefetch_line cl=14776556
+[Triangel] prefetch_line cl=143852335
+[Triangel] prefetch_line cl=143852336
+[Triangel] prefetch_line cl=3229304
+Heartbeat CPU 0 instructions: 10000004 cycles: 4938188 heartbeat IPC: 2.025 cumulative IPC: 2.025 (Simulation time: 00 hr 00 min 57 sec)
+[Triangel] prefetch_line cl=261065546
+[Triangel] prefetch_line cl=261065550
+[Triangel] prefetch_line cl=105803785
+[Triangel] prefetch_line cl=138442667
+[Triangel] prefetch_line cl=138442668
+[Triangel] prefetch_line cl=82267700
+[Triangel] prefetch_line cl=131518159
+[Triangel] prefetch_line cl=68290941
+[Triangel] prefetch_line cl=68290942
+[Triangel] prefetch_line cl=219160907
+[Triangel] prefetch_line cl=219160908
+[Triangel] prefetch_line cl=219160915
+[Triangel] prefetch_line cl=92679981
+[Triangel] prefetch_line cl=12992318
+[Triangel] prefetch_line cl=49286195
+[Triangel] prefetch_line cl=49286196
+[Triangel] prefetch_line cl=49286197
+[Triangel] prefetch_line cl=81059960
+[Triangel] prefetch_line cl=90730550
+[Triangel] prefetch_line cl=210823346
+[Triangel] prefetch_line cl=210823347
+[Triangel] prefetch_line cl=210823342
+[Triangel] prefetch_line cl=190125627
+[Triangel] prefetch_line cl=190125628
+[Triangel] prefetch_line cl=190125626
+[Triangel] prefetch_line cl=247127485
+[Triangel] prefetch_line cl=247127486
+[Triangel] prefetch_line cl=105247886
+[Triangel] prefetch_line cl=105247904
+[Triangel] prefetch_line cl=137941038
+[Triangel] prefetch_line cl=162818060
+[Triangel] prefetch_line cl=44484597
+[Triangel] prefetch_line cl=162818055
+[Triangel] prefetch_line cl=206996512
+[Triangel] prefetch_line cl=29019132
+[Triangel] prefetch_line cl=18412944
+[Triangel] prefetch_line cl=212734584
+[Triangel] prefetch_line cl=191565981
+[Triangel] prefetch_line cl=212734567
+[Triangel] prefetch_line cl=212734568
+[Triangel] prefetch_line cl=149223256
+[Triangel] prefetch_line cl=149223257
+[Triangel] prefetch_line cl=191565980
+[Triangel] prefetch_line cl=162282075
+[Triangel] prefetch_line cl=162282076
+[Triangel] prefetch_line cl=97878281
+[Triangel] prefetch_line cl=97878300
+[Triangel] prefetch_line cl=227621227
+[Triangel] prefetch_line cl=227621228
+[Triangel] prefetch_line cl=155960938
+[Triangel] prefetch_line cl=183774571
+[Triangel] prefetch_line cl=31704937
+[Triangel] prefetch_line cl=80486680
+[Triangel] prefetch_line cl=80486691
+[Triangel] prefetch_line cl=80486692
+[Triangel] prefetch_line cl=154027430
+[Triangel] prefetch_line cl=208807959
+[Triangel] prefetch_line cl=3067433
+[Triangel] prefetch_line cl=3067430
+[Triangel] prefetch_line cl=186765951
+[Triangel] prefetch_line cl=199766626
+[Triangel] prefetch_line cl=164192623
+[Triangel] prefetch_line cl=3067430
+[Triangel] prefetch_line cl=37424513
+[Triangel] prefetch_line cl=164192624
+[Triangel] prefetch_line cl=56177386
+[Triangel] prefetch_line cl=240618478
+[Triangel] prefetch_line cl=240618474
+[Triangel] prefetch_line cl=15611571
+[Triangel] prefetch_line cl=259471934
+[Triangel] prefetch_line cl=17462546
+[Triangel] prefetch_line cl=71150909
+[Triangel] prefetch_line cl=85092496
+[Triangel] prefetch_line cl=228502446
+[Triangel] prefetch_line cl=253918229
+[Triangel] prefetch_line cl=144446432
+[Triangel] prefetch_line cl=59722402
+[Triangel] prefetch_line cl=174281812
+[Triangel] prefetch_line cl=55834346
+[Triangel] prefetch_line cl=130271730
+[Triangel] prefetch_line cl=169717412
+[Triangel] prefetch_line cl=106615259
+[Triangel] prefetch_line cl=171060759
+[Triangel] prefetch_line cl=60530008
+[Triangel] prefetch_line cl=89826666
+[Triangel] prefetch_line cl=255064524
+[Triangel] prefetch_line cl=31928286
+[Triangel] prefetch_line cl=255064531
+[Triangel] prefetch_line cl=259730556
+[Triangel] prefetch_line cl=240459214
+[Triangel] prefetch_line cl=171048246
+[Triangel] prefetch_line cl=171048244
+[Triangel] prefetch_line cl=128153605
+[Triangel] prefetch_line cl=114078312
+Heartbeat CPU 0 instructions: 20000008 cycles: 9422061 heartbeat IPC: 2.23 cumulative IPC: 2.123 (Simulation time: 00 hr 01 min 51 sec)
+[Triangel] prefetch_line cl=211365470
+[Triangel] prefetch_line cl=261563415
+[Triangel] prefetch_line cl=114139684
+[Triangel] prefetch_line cl=18076310
+[Triangel] prefetch_line cl=258474758
+[Triangel] prefetch_line cl=258474776
+[Triangel] prefetch_line cl=114139686
+[Triangel] prefetch_line cl=48208866
+[Triangel] prefetch_line cl=217754599
+[Triangel] prefetch_line cl=173769540
+[Triangel] prefetch_line cl=68448067
+[Triangel] prefetch_line cl=217754590
+[Triangel] prefetch_line cl=240182970
+[Triangel] prefetch_line cl=3067434
+[Triangel] prefetch_line cl=208807966
+[Triangel] prefetch_line cl=3067421
+[Triangel] prefetch_line cl=37424514
+[Triangel] prefetch_line cl=241933212
+[Triangel] ops=500000 markov=8192 prefetches_issued=???
+[Triangel] prefetch_line cl=136730246
+[Triangel] prefetch_line cl=89093579
+[Triangel] prefetch_line cl=3067435
+[Triangel] prefetch_line cl=37424518
+[Triangel] prefetch_line cl=3067420
+Heartbeat CPU 0 instructions: 30000008 cycles: 13291484 heartbeat IPC: 2.584 cumulative IPC: 2.257 (Simulation time: 00 hr 02 min 41 sec)
+[Triangel] prefetch_line cl=14106755
+[Triangel] prefetch_line cl=159153888
+[Triangel] prefetch_line cl=39220069
+[Triangel] prefetch_line cl=73751351
+[Triangel] prefetch_line cl=151372548
+[Triangel] prefetch_line cl=151372566
+[Triangel] prefetch_line cl=83082011
+[Triangel] prefetch_line cl=83082020
+[Triangel] prefetch_line cl=40874186
+[Triangel] prefetch_line cl=208807975
+[Triangel] prefetch_line cl=37424519
+[Triangel] prefetch_line cl=158056862
+[Triangel] prefetch_line cl=34179281
+[Triangel] prefetch_line cl=29546018
+[Triangel] prefetch_line cl=255964461
+Heartbeat CPU 0 instructions: 40000008 cycles: 17668430 heartbeat IPC: 2.285 cumulative IPC: 2.264 (Simulation time: 00 hr 03 min 33 sec)
+[Triangel] prefetch_line cl=55613639
+[Triangel] prefetch_line cl=224364940
+[Triangel] prefetch_line cl=79136780
+[Triangel] prefetch_line cl=79136776
+[Triangel] prefetch_line cl=118931560
+[Triangel] prefetch_line cl=106496810
+[Triangel] prefetch_line cl=3067436
+[Triangel] prefetch_line cl=3067435
+[Triangel] prefetch_line cl=37424521
+[Triangel] prefetch_line cl=3067404
+[Triangel] prefetch_line cl=79136823
+[Triangel] prefetch_line cl=208807983
+[Triangel] prefetch_line cl=37424523
+[Triangel] prefetch_line cl=195488667
+[Triangel] prefetch_line cl=114618542
+[Triangel] prefetch_line cl=122177731
+[Triangel] prefetch_line cl=29606849
+[Triangel] ops=1000000 markov=8192 prefetches_issued=???
+[Triangel] prefetch_line cl=16816554
+[Triangel] prefetch_line cl=18118193
+[Triangel] prefetch_line cl=37096626
+[Triangel] prefetch_line cl=144150805
+Warmup finished CPU 0 instructions: 50000002 cycles: 21928206 cumulative IPC: 2.28 (Simulation time: 00 hr 04 min 26 sec)
+Warmup complete CPU 0 instructions: 50000002 cycles: 21928206 cumulative IPC: 2.28 (Simulation time: 00 hr 04 min 26 sec)
+Heartbeat CPU 0 instructions: 50000012 cycles: 21928208 heartbeat IPC: 2.348 cumulative IPC: 5 (Simulation time: 00 hr 04 min 26 sec)
+[Triangel] prefetch_line cl=126550259
+[Triangel] prefetch_line cl=206144753
+[Triangel] prefetch_line cl=31722626
+[Triangel] prefetch_line cl=161825679
+[Triangel] prefetch_line cl=3067437
+[Triangel] prefetch_line cl=37424524
+[Triangel] prefetch_line cl=3067434
+[Triangel] prefetch_line cl=215064889
+[Triangel] prefetch_line cl=121198384
+[Triangel] prefetch_line cl=102597710
+[Triangel] prefetch_line cl=96822929
+[Triangel] prefetch_line cl=103057104
+[Triangel] prefetch_line cl=214525628
+[Triangel] prefetch_line cl=62551802
+[Triangel] prefetch_line cl=1652009
+[Triangel] prefetch_line cl=208807990
+[Triangel] prefetch_line cl=208807989
+[Triangel] prefetch_line cl=37424526
+[Triangel] prefetch_line cl=3067422
+Heartbeat CPU 0 instructions: 60000012 cycles: 52349149 heartbeat IPC: 0.3287 cumulative IPC: 0.3287 (Simulation time: 00 hr 07 min 48 sec)
+[Triangel] prefetch_line cl=3067438
+[Triangel] prefetch_line cl=37424527
+[Triangel] prefetch_line cl=3067435
+[Triangel] prefetch_line cl=86836982
+[Triangel] prefetch_line cl=217263260
+[Triangel] prefetch_line cl=132219519
+[Triangel] prefetch_line cl=3067417
+[Triangel] prefetch_line cl=25728515
+[Triangel] prefetch_line cl=82180892
+[Triangel] prefetch_line cl=49321822
+[Triangel] prefetch_line cl=165250707
+[Triangel] prefetch_line cl=58223358
+[Triangel] prefetch_line cl=153859571
+[Triangel] prefetch_line cl=153859562
+[Triangel] ops=1500000 markov=8192 prefetches_issued=???
+[Triangel] prefetch_line cl=217657707
+[Triangel] prefetch_line cl=32783272
+[Triangel] prefetch_line cl=3067439
+[Triangel] prefetch_line cl=37424531
+[Triangel] prefetch_line cl=3067436
+[Triangel] prefetch_line cl=167817864
+[Triangel] prefetch_line cl=13668418
+[Triangel] prefetch_line cl=37424532
+[Triangel] prefetch_line cl=3067423
+Heartbeat CPU 0 instructions: 70000013 cycles: 93565943 heartbeat IPC: 0.2426 cumulative IPC: 0.2792 (Simulation time: 00 hr 12 min 18 sec)
+[Triangel] prefetch_line cl=151659583
+[Triangel] prefetch_line cl=24840
+[Triangel] prefetch_line cl=245735968
+[Triangel] prefetch_line cl=178861030
+[Triangel] prefetch_line cl=186873985
+[Triangel] prefetch_line cl=86257507
+[Triangel] prefetch_line cl=139723648
+[Triangel] prefetch_line cl=167889788
+[Triangel] prefetch_line cl=41435290
+[Triangel] prefetch_line cl=96875469
+[Triangel] prefetch_line cl=197012378
+[Triangel] prefetch_line cl=133861560
+[Triangel] prefetch_line cl=3067440
+[Triangel] prefetch_line cl=37424534
+[Triangel] prefetch_line cl=3067437
+[Triangel] prefetch_line cl=86458936
+[Triangel] prefetch_line cl=127317102
+[Triangel] prefetch_line cl=243909058
+[Triangel] prefetch_line cl=86458934
+[Triangel] prefetch_line cl=37424536
+[Triangel] prefetch_line cl=3067411
+[Triangel] prefetch_line cl=212912012
+Heartbeat CPU 0 instructions: 80000015 cycles: 133443790 heartbeat IPC: 0.2508 cumulative IPC: 0.269 (Simulation time: 00 hr 16 min 32 sec)
+[Triangel] prefetch_line cl=145540436
+[Triangel] prefetch_line cl=36601725
+[Triangel] prefetch_line cl=3067441
+[Triangel] prefetch_line cl=37424537
+[Triangel] prefetch_line cl=3067438
+[Triangel] prefetch_line cl=181526482
+[Triangel] ops=2000000 markov=8192 prefetches_issued=???
+[Triangel] prefetch_line cl=13668432
+[Triangel] prefetch_line cl=37424539
+[Triangel] prefetch_line cl=3067423
+[Triangel] prefetch_line cl=149154066
+[Triangel] prefetch_line cl=3067442
+[Triangel] prefetch_line cl=37424540
+[Triangel] prefetch_line cl=3067439
+[Triangel] prefetch_line cl=242602459
+Heartbeat CPU 0 instructions: 90000016 cycles: 169061331 heartbeat IPC: 0.2808 cumulative IPC: 0.2719 (Simulation time: 00 hr 20 min 25 sec)
+[Triangel] prefetch_line cl=158327528
+[Triangel] prefetch_line cl=25461986
+[Triangel] prefetch_line cl=166075688
+[Triangel] prefetch_line cl=215424245
+[Triangel] prefetch_line cl=215424218
+[Triangel] prefetch_line cl=13668439
+[Triangel] prefetch_line cl=3067412
+[Triangel] prefetch_line cl=236494354
+[Triangel] prefetch_line cl=119147126
+[Triangel] prefetch_line cl=104372230
+[Triangel] prefetch_line cl=66244102
+[Triangel] prefetch_line cl=3067443
+[Triangel] prefetch_line cl=37424544
+[Triangel] prefetch_line cl=3067440
+[Triangel] prefetch_line cl=203469932
+[Triangel] prefetch_line cl=94768890
+Heartbeat CPU 0 instructions: 100000019 cycles: 198976732 heartbeat IPC: 0.3343 cumulative IPC: 0.2824 (Simulation time: 00 hr 23 min 45 sec)
+[Triangel] prefetch_line cl=259178546
+[Triangel] prefetch_line cl=13668445
+[Triangel] prefetch_line cl=37424545
+[Triangel] prefetch_line cl=3067426
+[Triangel] prefetch_line cl=250883703
+[Triangel] ops=2500000 markov=8192 prefetches_issued=???
+[Triangel] prefetch_line cl=3067444
+[Triangel] prefetch_line cl=37424547
+[Triangel] prefetch_line cl=199766597
+[Triangel] prefetch_line cl=3067441
+[Triangel] prefetch_line cl=259178557
+[Triangel] prefetch_line cl=212663871
+[Triangel] prefetch_line cl=105557837
+[Triangel] prefetch_line cl=115247688
+[Triangel] prefetch_line cl=64309219
+[Triangel] prefetch_line cl=117118240
+[Triangel] prefetch_line cl=41697149
+[Triangel] prefetch_line cl=37424549
+[Triangel] prefetch_line cl=3067427
+[Triangel] prefetch_line cl=3475042
+[Triangel] prefetch_line cl=60798451
+[Triangel] prefetch_line cl=35405639
+Heartbeat CPU 0 instructions: 110000020 cycles: 230712691 heartbeat IPC: 0.3151 cumulative IPC: 0.2874 (Simulation time: 00 hr 27 min 15 sec)
+[Triangel] prefetch_line cl=159454074
+[Triangel] prefetch_line cl=128306432
+[Triangel] prefetch_line cl=252055894
+[Triangel] prefetch_line cl=209106868
+[Triangel] prefetch_line cl=230367624
+[Triangel] prefetch_line cl=140316454
+[Triangel] prefetch_line cl=3067445
+[Triangel] prefetch_line cl=37424550
+[Triangel] prefetch_line cl=181846966
+[Triangel] prefetch_line cl=115206791
+Heartbeat CPU 0 instructions: 120000020 cycles: 255782648 heartbeat IPC: 0.3989 cumulative IPC: 0.2993 (Simulation time: 00 hr 30 min 04 sec)
+[Triangel] prefetch_line cl=146798423
+[Triangel] prefetch_line cl=112532196
+[Triangel] prefetch_line cl=215445088
+[Triangel] prefetch_line cl=172418754
+[Triangel] prefetch_line cl=134389782
+[Triangel] prefetch_line cl=13668459
+[Triangel] prefetch_line cl=37424552
+[Triangel] prefetch_line cl=3067429
+[Triangel] prefetch_line cl=113691325
+[Triangel] prefetch_line cl=262252171
+[Triangel] prefetch_line cl=121002083
+[Triangel] prefetch_line cl=167036634
+[Triangel] prefetch_line cl=165666060
+[Triangel] prefetch_line cl=219675370
+Heartbeat CPU 0 instructions: 130000020 cycles: 282021834 heartbeat IPC: 0.3811 cumulative IPC: 0.3076 (Simulation time: 00 hr 32 min 59 sec)
+[Triangel] prefetch_line cl=256903784
+[Triangel] prefetch_line cl=3067446
+[Triangel] prefetch_line cl=37424553
+[Triangel] prefetch_line cl=3067443
+[Triangel] ops=3000000 markov=8192 prefetches_issued=???
+[Triangel] prefetch_line cl=190745160
+[Triangel] prefetch_line cl=137423402
+[Triangel] prefetch_line cl=215124052
+[Triangel] prefetch_line cl=190745178
+[Triangel] prefetch_line cl=53285214
+[Triangel] prefetch_line cl=3067427
+[Triangel] prefetch_line cl=11802937
+[Triangel] prefetch_line cl=124292523
+[Triangel] prefetch_line cl=13281734
+[Triangel] prefetch_line cl=60859996
+[Triangel] prefetch_line cl=130010426
+[Triangel] prefetch_line cl=132225973
+[Triangel] prefetch_line cl=3067447
+[Triangel] prefetch_line cl=13668470
+[Triangel] prefetch_line cl=37424557
+[Triangel] prefetch_line cl=117572518
+Heartbeat CPU 0 instructions: 140000022 cycles: 313300257 heartbeat IPC: 0.3197 cumulative IPC: 0.3089 (Simulation time: 00 hr 36 min 30 sec)
+[Triangel] prefetch_line cl=184755054
+[Triangel] prefetch_line cl=151461754
+[Triangel] prefetch_line cl=147474680
+[Triangel] prefetch_line cl=73040565
+[Triangel] prefetch_line cl=13668472
+[Triangel] prefetch_line cl=37424558
+[Triangel] prefetch_line cl=124733490
+[Triangel] prefetch_line cl=240349172
+[Triangel] prefetch_line cl=258531832
+[Triangel] prefetch_line cl=127844149
+[Triangel] prefetch_line cl=72142180
+[Triangel] prefetch_line cl=240437149
+Heartbeat CPU 0 instructions: 150000026 cycles: 338680985 heartbeat IPC: 0.394 cumulative IPC: 0.3157 (Simulation time: 00 hr 39 min 20 sec)
+[Triangel] prefetch_line cl=204399002
+[Triangel] prefetch_line cl=3067448
+[Triangel] prefetch_line cl=13668476
+[Triangel] prefetch_line cl=37424560
+[Triangel] prefetch_line cl=249552178
+[Triangel] prefetch_line cl=265199951
+[Triangel] prefetch_line cl=216632892
+[Triangel] prefetch_line cl=50578016
+[Triangel] prefetch_line cl=135752878
+[Triangel] prefetch_line cl=228985998
+[Triangel] prefetch_line cl=229869397
+[Triangel] prefetch_line cl=188762802
+Heartbeat CPU 0 instructions: 160000029 cycles: 367788914 heartbeat IPC: 0.3435 cumulative IPC: 0.318 (Simulation time: 00 hr 42 min 29 sec)
+[Triangel] ops=3500000 markov=8192 prefetches_issued=???
+[Triangel] prefetch_line cl=106642501
+[Triangel] prefetch_line cl=56754211
+[Triangel] prefetch_line cl=243818699
+[Triangel] prefetch_line cl=210862720
+[Triangel] prefetch_line cl=37424562
+[Triangel] prefetch_line cl=3067409
+[Triangel] prefetch_line cl=17469494
+[Triangel] prefetch_line cl=159690847
+[Triangel] prefetch_line cl=3067449
+[Triangel] prefetch_line cl=37424563
+[Triangel] prefetch_line cl=3067446
+[Triangel] prefetch_line cl=1662508
+[Triangel] prefetch_line cl=179331145
+[Triangel] prefetch_line cl=179331199
+[Triangel] prefetch_line cl=210862727
+[Triangel] prefetch_line cl=210862726
+[Triangel] prefetch_line cl=37424565
+[Triangel] prefetch_line cl=3067433
+[Triangel] prefetch_line cl=114585765
+[Triangel] prefetch_line cl=108281901
+Heartbeat CPU 0 instructions: 170000033 cycles: 401403122 heartbeat IPC: 0.2975 cumulative IPC: 0.3162 (Simulation time: 00 hr 46 min 10 sec)
+[Triangel] prefetch_line cl=68334571
+[Triangel] prefetch_line cl=62898987
+[Triangel] prefetch_line cl=105702215
+[Triangel] prefetch_line cl=222504750
+[Triangel] prefetch_line cl=160582154
+[Triangel] prefetch_line cl=28681214
+[Triangel] prefetch_line cl=40974834
+[Triangel] prefetch_line cl=197340624
+[Triangel] prefetch_line cl=249096500
+[Triangel] prefetch_line cl=3067450
+[Triangel] prefetch_line cl=37424566
+[Triangel] prefetch_line cl=3067447
+[Triangel] prefetch_line cl=3067434
+[Triangel] prefetch_line cl=213796558
+[Triangel] prefetch_line cl=223944461
+Heartbeat CPU 0 instructions: 180000034 cycles: 431967467 heartbeat IPC: 0.3272 cumulative IPC: 0.317 (Simulation time: 00 hr 49 min 30 sec)
+[Triangel] prefetch_line cl=75371579
+[Triangel] prefetch_line cl=223944468
+[Triangel] prefetch_line cl=86181888
+[Triangel] prefetch_line cl=204438602
+[Triangel] ops=4000000 markov=8192 prefetches_issued=???
+[Triangel] prefetch_line cl=214571312
+[Triangel] prefetch_line cl=3067451
+[Triangel] prefetch_line cl=37424570
+[Triangel] prefetch_line cl=3067448
+[Triangel] prefetch_line cl=235338279
+[Triangel] prefetch_line cl=392424
+[Triangel] prefetch_line cl=43807200
+[Triangel] prefetch_line cl=77919550
+[Triangel] prefetch_line cl=39800185
+[Triangel] prefetch_line cl=77919548
+[Triangel] prefetch_line cl=210862739
+[Triangel] prefetch_line cl=37424571
+[Triangel] prefetch_line cl=112767773
+[Triangel] prefetch_line cl=3067433
+Heartbeat CPU 0 instructions: 190000036 cycles: 462254904 heartbeat IPC: 0.3302 cumulative IPC: 0.3179 (Simulation time: 00 hr 52 min 49 sec)
+[Triangel] prefetch_line cl=258786871
+[Triangel] prefetch_line cl=3067452
+[Triangel] prefetch_line cl=37424573
+[Triangel] prefetch_line cl=3067449
+[Triangel] prefetch_line cl=19259733
+[Triangel] prefetch_line cl=37424575
+[Triangel] prefetch_line cl=146843551
+[Triangel] prefetch_line cl=3067453
+[Triangel] prefetch_line cl=24312192
+[Triangel] ops=4500000 markov=8192 prefetches_issued=???
+[Triangel] prefetch_line cl=210862753
+[Triangel] prefetch_line cl=24312194
+[Triangel] prefetch_line cl=164192622
+[Triangel] prefetch_line cl=3067429
+[Triangel] prefetch_line cl=99543829
+[Triangel] prefetch_line cl=3067454
+[Triangel] prefetch_line cl=24312195
+[Triangel] prefetch_line cl=3067451
+Heartbeat CPU 0 instructions: 200000038 cycles: 503428844 heartbeat IPC: 0.2429 cumulative IPC: 0.3115 (Simulation time: 00 hr 57 min 20 sec)
+[Triangel] prefetch_line cl=3067439
+[Triangel] prefetch_line cl=3067455
+[Triangel] prefetch_line cl=210862764
+[Triangel] prefetch_line cl=24312199
+[Triangel] prefetch_line cl=3067452
+[Triangel] prefetch_line cl=210862766
+[Triangel] prefetch_line cl=24312200
+[Triangel] prefetch_line cl=153571392
+[Triangel] prefetch_line cl=24312202
+[Triangel] prefetch_line cl=3067453
+[Triangel] ops=5000000 markov=8192 prefetches_issued=???
+Heartbeat CPU 0 instructions: 210000038 cycles: 545912322 heartbeat IPC: 0.2354 cumulative IPC: 0.3054 (Simulation time: 01 hr 01 min 54 sec)
+[Triangel] prefetch_line cl=24312204
+[Triangel] prefetch_line cl=3067439
+[Triangel] prefetch_line cl=153571393
+[Triangel] prefetch_line cl=24312205
+[Triangel] prefetch_line cl=3067454
+Heartbeat CPU 0 instructions: 220000038 cycles: 574274754 heartbeat IPC: 0.3526 cumulative IPC: 0.3078 (Simulation time: 01 hr 05 min 03 sec)
+[Triangel] prefetch_line cl=210862780
+[Triangel] prefetch_line cl=24312207
+Heartbeat CPU 0 instructions: 230000038 cycles: 603174316 heartbeat IPC: 0.346 cumulative IPC: 0.3097 (Simulation time: 01 hr 08 min 10 sec)
+[Triangel] prefetch_line cl=153571394
+[Triangel] prefetch_line cl=24312208
+[Triangel] prefetch_line cl=636368
+[Triangel] ops=5500000 markov=8192 prefetches_issued=???
+[Triangel] prefetch_line cl=91174083
+[Triangel] prefetch_line cl=3067441
+Heartbeat CPU 0 instructions: 240000041 cycles: 634055360 heartbeat IPC: 0.3238 cumulative IPC: 0.3104 (Simulation time: 01 hr 11 min 33 sec)
+[Triangel] prefetch_line cl=153571395
+[Triangel] prefetch_line cl=24312212
+[Triangel] prefetch_line cl=91174089
+[Triangel] prefetch_line cl=24312213
+[Triangel] prefetch_line cl=153571396
+[Triangel] prefetch_line cl=24312215
+[Triangel] prefetch_line cl=153571393
+Simulation finished CPU 0 instructions: 200000002 cycles: 648481519 cumulative IPC: 0.3084 (Simulation time: 01 hr 15 min 30 sec)
+Simulation complete CPU 0 instructions: 200000002 cycles: 648481519 cumulative IPC: 0.3084 (Simulation time: 01 hr 15 min 30 sec)
+
+ChampSim completed all CPUs
+
+=== Simulation ===
+CPU 0 runs ../../ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/traces/cpu2017/605.mcf_s-484B.champsimtrace.xz
+
+Region of Interest Statistics
+
+CPU 0 cumulative IPC: 0.3084 instructions: 200000002 cycles: 648481519
+CPU 0 Branch Prediction Accuracy: 98.18% MPKI: 1.802 Average ROB Occupancy at Mispredict: 150.4
+Branch type MPKI
+BRANCH_DIRECT_JUMP: 0
+BRANCH_INDIRECT: 0
+BRANCH_CONDITIONAL: 1.802
+BRANCH_DIRECT_CALL: 0
+BRANCH_INDIRECT_CALL: 0
+BRANCH_RETURN: 0
+
+cpu0->cpu0_STLB TOTAL        ACCESS:     481380 HIT:     335376 MISS:     146004 MSHR_MERGE:          0
+cpu0->cpu0_STLB LOAD         ACCESS:     481380 HIT:     335376 MISS:     146004 MSHR_MERGE:          0
+cpu0->cpu0_STLB RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_STLB PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_STLB WRITE        ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_STLB TRANSLATION  ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_STLB PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_STLB AVERAGE MISS LATENCY: 407.3 cycles
+cpu0->cpu0_L2C TOTAL        ACCESS:    6867344 HIT:    1370941 MISS:    5496403 MSHR_MERGE:          0
+cpu0->cpu0_L2C LOAD         ACCESS:    4930348 HIT:      95219 MISS:    4835129 MSHR_MERGE:          0
+cpu0->cpu0_L2C RFO          ACCESS:     505981 HIT:      16276 MISS:     489705 MSHR_MERGE:          0
+cpu0->cpu0_L2C PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L2C WRITE        ACCESS:    1254348 HIT:    1251292 MISS:       3056 MSHR_MERGE:          0
+cpu0->cpu0_L2C TRANSLATION  ACCESS:     176667 HIT:       8154 MISS:     168513 MSHR_MERGE:          0
+cpu0->cpu0_L2C PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_L2C AVERAGE MISS LATENCY: 225.2 cycles
+cpu0->cpu0_L1I TOTAL        ACCESS:   31381942 HIT:   31381942 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I LOAD         ACCESS:   31381942 HIT:   31381942 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I WRITE        ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I TRANSLATION  ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1I PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_L1I AVERAGE MISS LATENCY: - cycles
+cpu0->cpu0_L1D TOTAL        ACCESS:  101048942 HIT:   93115994 MISS:    7932948 MSHR_MERGE:    2319936
+cpu0->cpu0_L1D LOAD         ACCESS:   45399940 HIT:   39622963 MISS:    5776977 MSHR_MERGE:     846623
+cpu0->cpu0_L1D RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1D PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_L1D WRITE        ACCESS:   55356720 HIT:   53377440 MISS:    1979280 MSHR_MERGE:    1473289
+cpu0->cpu0_L1D TRANSLATION  ACCESS:     292282 HIT:     115591 MISS:     176691 MSHR_MERGE:         24
+cpu0->cpu0_L1D PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_L1D AVERAGE MISS LATENCY: 229.6 cycles
+cpu0->cpu0_ITLB TOTAL        ACCESS:   28603007 HIT:   28603007 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB LOAD         ACCESS:   28603007 HIT:   28603007 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB WRITE        ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB TRANSLATION  ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_ITLB PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_ITLB AVERAGE MISS LATENCY: - cycles
+cpu0->cpu0_DTLB TOTAL        ACCESS:   92158911 HIT:   91467717 MISS:     691194 MSHR_MERGE:     209814
+cpu0->cpu0_DTLB LOAD         ACCESS:   92158911 HIT:   91467717 MISS:     691194 MSHR_MERGE:     209814
+cpu0->cpu0_DTLB RFO          ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_DTLB PREFETCH     ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_DTLB WRITE        ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_DTLB TRANSLATION  ACCESS:          0 HIT:          0 MISS:          0 MSHR_MERGE:          0
+cpu0->cpu0_DTLB PREFETCH REQUESTED:          0 ISSUED:          0 USEFUL:          0 USELESS:          0
+cpu0->cpu0_DTLB AVERAGE MISS LATENCY: 128.8 cycles
+cpu0->LLC TOTAL        ACCESS:    6661731 HIT:    1174702 MISS:    5487029 MSHR_MERGE:          5
+cpu0->LLC LOAD         ACCESS:    4835129 HIT:       7558 MISS:    4827571 MSHR_MERGE:          0
+cpu0->LLC RFO          ACCESS:     489705 HIT:        135 MISS:     489570 MSHR_MERGE:          0
+cpu0->LLC PREFETCH     ACCESS:        282 HIT:        277 MISS:          5 MSHR_MERGE:          5
+cpu0->LLC WRITE        ACCESS:    1168102 HIT:    1166015 MISS:       2087 MSHR_MERGE:          0
+cpu0->LLC TRANSLATION  ACCESS:     168513 HIT:        717 MISS:     167796 MSHR_MERGE:          0
+cpu0->LLC PREFETCH REQUESTED:        282 ISSUED:        282 USEFUL:          0 USELESS:          0
+cpu0->LLC AVERAGE MISS LATENCY: 209.6 cycles
+
+DRAM Statistics
+
+Channel 0 RQ ROW_BUFFER_HIT:      31910
+  ROW_BUFFER_MISS:    5452922
+  AVG DBUS CONGESTED CYCLE: 11.73
+Channel 0 WQ ROW_BUFFER_HIT:     328562
+  ROW_BUFFER_MISS:     837811
+  FULL:          0
+Channel 0 REFRESHES ISSUED:      54040
+[Triangel] final markov_size=8192
+[{"name":"Simulation","roi":{"DRAM":[{"AVG DBUS CONGESTED CYCLE":11.732297487465592,"REFRESHES ISSUED":54040,"RQ ROW_BUFFER_HIT":31910,"RQ ROW_BUFFER_MISS":5452922,"WQ ROW_BUFFER_HIT":328562,"WQ ROW_BUFFER_MISS":837811}],"LLC":{"LOAD":{"hit":[7558],"miss":[4827571],"mshr_merge":[0]},"PREFETCH":{"hit":[277],"miss":[5],"mshr_merge":[5]},"RFO":{"hit":[135],"miss":[489570],"mshr_merge":[0]},"TRANSLATION":{"hit":[717],"miss":[167796],"mshr_merge":[0]},"WRITE":{"hit":[1166015],"miss":[2087],"mshr_merge":[0]},"miss latency":209.6133061589135,"prefetch issued":282,"prefetch requested":282,"useful prefetch":0,"useless prefetch":0},"cores":[{"Avg ROB occupancy at mispredict":150.37191696649754,"cycles":648481519,"instructions":200000002,"mispredict":{"BRANCH_CONDITIONAL":360481,"BRANCH_DIRECT_CALL":0,"BRANCH_DIRECT_JUMP":0,"BRANCH_INDIRECT":0,"BRANCH_INDIRECT_CALL":0,"BRANCH_RETURN":0}}],"cpu0_DTLB":{"LOAD":{"hit":[91467717],"miss":[691194],"mshr_merge":[209814]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":128.84199177365076,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_ITLB":{"LOAD":{"hit":[28603007],"miss":[0],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":null,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L1D":{"LOAD":{"hit":[39622963],"miss":[5776977],"mshr_merge":[846623]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[115591],"miss":[176691],"mshr_merge":[24]},"WRITE":{"hit":[53377440],"miss":[1979280],"mshr_merge":[1473289]},"miss latency":229.56127344129558,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L1I":{"LOAD":{"hit":[31381942],"miss":[0],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":null,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L2C":{"LOAD":{"hit":[95219],"miss":[4835129],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[16276],"miss":[489705],"mshr_merge":[0]},"TRANSLATION":{"hit":[8154],"miss":[168513],"mshr_merge":[0]},"WRITE":{"hit":[1251292],"miss":[3056],"mshr_merge":[0]},"miss latency":225.24486618700743,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_STLB":{"LOAD":{"hit":[335376],"miss":[146004],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":407.3111284622339,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0}},"sim":{"DRAM":[{"AVG DBUS CONGESTED CYCLE":11.732297487465592,"REFRESHES ISSUED":54040,"RQ ROW_BUFFER_HIT":31910,"RQ ROW_BUFFER_MISS":5452922,"WQ ROW_BUFFER_HIT":328562,"WQ ROW_BUFFER_MISS":837811}],"LLC":{"LOAD":{"hit":[7558],"miss":[4827571],"mshr_merge":[0]},"PREFETCH":{"hit":[277],"miss":[5],"mshr_merge":[5]},"RFO":{"hit":[135],"miss":[489570],"mshr_merge":[0]},"TRANSLATION":{"hit":[717],"miss":[167796],"mshr_merge":[0]},"WRITE":{"hit":[1166015],"miss":[2087],"mshr_merge":[0]},"miss latency":209.6133061589135,"prefetch issued":282,"prefetch requested":282,"useful prefetch":0,"useless prefetch":0},"cores":[{"Avg ROB occupancy at mispredict":150.37191696649754,"cycles":648481519,"instructions":200000002,"mispredict":{"BRANCH_CONDITIONAL":360481,"BRANCH_DIRECT_CALL":0,"BRANCH_DIRECT_JUMP":0,"BRANCH_INDIRECT":0,"BRANCH_INDIRECT_CALL":0,"BRANCH_RETURN":0}}],"cpu0_DTLB":{"LOAD":{"hit":[91467717],"miss":[691194],"mshr_merge":[209814]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":128.84199177365076,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_ITLB":{"LOAD":{"hit":[28603007],"miss":[0],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":null,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L1D":{"LOAD":{"hit":[39622963],"miss":[5776977],"mshr_merge":[846623]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[115591],"miss":[176691],"mshr_merge":[24]},"WRITE":{"hit":[53377440],"miss":[1979280],"mshr_merge":[1473289]},"miss latency":229.56127344129558,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L1I":{"LOAD":{"hit":[31381942],"miss":[0],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":null,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_L2C":{"LOAD":{"hit":[95219],"miss":[4835129],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[16276],"miss":[489705],"mshr_merge":[0]},"TRANSLATION":{"hit":[8154],"miss":[168513],"mshr_merge":[0]},"WRITE":{"hit":[1251292],"miss":[3056],"mshr_merge":[0]},"miss latency":225.24486618700743,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0},"cpu0_STLB":{"LOAD":{"hit":[335376],"miss":[146004],"mshr_merge":[0]},"PREFETCH":{"hit":[0],"miss":[0],"mshr_merge":[0]},"RFO":{"hit":[0],"miss":[0],"mshr_merge":[0]},"TRANSLATION":{"hit":[0],"miss":[0],"mshr_merge":[0]},"WRITE":{"hit":[0],"miss":[0],"mshr_merge":[0]},"miss latency":407.3111284622339,"prefetch issued":0,"prefetch requested":0,"useful prefetch":0,"useless prefetch":0}},"traces":["../../ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/traces/cpu2017/605.mcf_s-484B.champsimtrace.xz"]}]
