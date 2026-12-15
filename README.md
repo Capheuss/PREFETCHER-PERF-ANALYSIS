@@ -1,11 +1,11 @@
-# ECE382N Final Project — Spring 2026
-### Contributors: Christopher Rodolph · Grace Li
+# Prefetcher Performance Analysis
+### Authors: Christopher Rodolph ([@Capheuss](https://github.com/Capheuss)) · Grace Li ([@WinterDraken](https://github.com/WinterDraken))
 
 ---
 
 ## Overview
 
-This repository contains the final project for ECE382N (Spring 2026). It uses [ChampSim](https://github.com/Capheuss/ChampSim) as the microarchitecture simulator and [AutoChamp](https://github.com/Capheuss/autochamp) to automate building, launching, and collecting simulation results on TACC Stampede3.
+This repository contains a prefetcher performance analysis, originally developed as the final project for ECE382N (Spring 2026) by Christopher Rodolph and Grace Li. It uses [ChampSim](https://github.com/Capheuss/ChampSim) as the microarchitecture simulator and [AutoChamp](https://github.com/Capheuss/autochamp) to automate building, launching, and collecting simulation results on TACC Stampede3.
 
 The project evaluates prefetcher performance across two workload classes:
 
@@ -16,7 +16,7 @@ The full pipeline is:
 **Workload binaries → PIN (BBV collection) → SimPoint (phase analysis) → ChampSim traces → ChampSim simulation**
 
 ```
-ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
+PREFETCHER-PERF-ANALYSIS/
 ├── benchmarks_data/          # Runtime data (gitignored)
 │   └── django/               # Django runtime data (Cassandra, Java 8, memcached)
 ├── bbv_tracer/               # BBV PIN tool source for SimPoint BBV collection
@@ -50,7 +50,7 @@ ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
 │       ├── tinyml_harness.cpp    # Native TFLite inference harness source
 │       └── tinyml_harness        # Compiled binary (x86-64, AVX-512, Stampede3 SPR)
 ├── vectors/                  # BBV output files for SimPoint (gitignored)
-└── traces/                   # ChampSim trace files (tracked via Git LFS)
+└── traces/                   # ChampSim trace files (not tracked; generated or downloaded locally)
     ├── cpu2006/              # SPEC CPU2006 traces
     ├── cpu2017/              # SPEC CPU2017 traces
     ├── dcperf/               # DCPerf traces (FeedSim, TaoBench, Django)
@@ -78,8 +78,8 @@ ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459/
 ### 1. Clone and Initialize Submodules
 
 ```bash
-git clone --recurse-submodules https://github.com/Capheuss/ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459.git
-cd ECE382N-FINAL-PROJECT-SP26-cmr4983-gwl459
+git clone --recurse-submodules https://github.com/Capheuss/PREFETCHER-PERF-ANALYSIS.git
+cd PREFETCHER-PERF-ANALYSIS
 ```
 
 Or if already cloned:
